@@ -1,6 +1,7 @@
 'use strict';
 // Interface translations only; product names and retailer-supplied descriptions stay original.
 (function(root){
+if(root.AlkoUI)return;
 const entries={
  'Language':['Keel','Язык'],'Theme':['Teema','Тема'],'ESTONIA · ALCOHOL PRICE COMPARISON':['EESTI · ALKOHOLIHINDADE VÕRDLUS','ЭСТОНИЯ · СРАВНЕНИЕ ЦЕН НА АЛКОГОЛЬ'],
  'Alcohol price comparison':['Alkoholi hindade võrdlus','Сравнение цен на алкоголь'],'across Estonia.':['kogu Eestis.','по всей Эстонии.'],
@@ -22,6 +23,6 @@ function setLanguage(value){if(!['en','et','ru'].includes(value))return;language
 function normalize(v){return String(v??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/(\d+(?:[.,]\d+)?)\s*(ml|cl|l)(?!\p{L})/gu,(_,n,u)=>String(Math.round(Number(n.replace(',','.'))*({ml:1,cl:10,l:1000}[u])))+'ml').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
 function oneEdit(a,b){if(Math.abs(a.length-b.length)>1)return false;if(a.length===b.length){let d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);return d.length<=1||d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]}if(a.length>b.length)[a,b]=[b,a];let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else if(++d>1)return false;else j++}return true}
 function searchMatches(query,record,categoryLabel=''){const q=normalize(query);if(!q)return true;const hay=normalize([record.name,record.brand,record.store,record.barcode,record.quantity,categoryLabel].join(' '));const words=hay.split(' ');return q.split(' ').every(token=>/^\d+ml$/u.test(token)?words.includes(token):hay.includes(token)||token.length>=5&&!/\d/u.test(token)&&words.some(w=>w.length>=4&&!/\d/u.test(w)&&oneEdit(token,w)))}
-root.AlkoUI={t,apply,setLanguage,get language(){return language},normalize,searchMatches};if(root.document){const init=()=>{apply();document.querySelectorAll('[data-language]').forEach(n=>n.addEventListener('change',()=>setLanguage(n.value)))};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()}
+root.AlkoUI={t,apply,setLanguage,get language(){return language},normalize,searchMatches};if(root.document){const init=()=>{apply();document.addEventListener('change',ev=>{const el=ev.target;if(el?.matches?.('[data-language]'))setLanguage(el.value)})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()}
 if(typeof module!=='undefined')module.exports=root.AlkoUI;
 })(globalThis);
