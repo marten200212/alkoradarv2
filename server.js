@@ -8,7 +8,11 @@ const hosted=Boolean(process.env.RAILWAY_ENVIRONMENT_ID||process.env.RAILWAY_PRO
 const host=hosted?'0.0.0.0':'127.0.0.1';
 const domain=(process.env.PRIVATE_DOMAIN||process.env.RAILWAY_PUBLIC_DOMAIN||'').trim().toLowerCase();
 const password=process.env.PRIVATE_PASSWORD||'';
-if(hosted&&!/^[a-z0-9][a-z0-9.-]*\.[a-z0-9]+$/.test(domain))throw Error('Hosted mode requires a valid PRIVATE_DOMAIN (or RAILWAY_PUBLIC_DOMAIN).');
+const validDomain=v=>/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(v);
+const extraDomains=(process.env.EXTRA_DOMAINS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+if(extraDomains.some(x=>!validDomain(x)))throw Error('EXTRA_DOMAINS must be comma-separated domain names without URL schemes or paths.');
+const allowedDomains=new Set([domain,...extraDomains]);
+if(hosted&&!validDomain(domain))throw Error('Hosted mode requires a valid PRIVATE_DOMAIN (or RAILWAY_PUBLIC_DOMAIN).');
 if(hosted&&password&&password.length<16)throw Error('Optional PRIVATE_PASSWORD must be at least 16 characters, or remove it to disable login.');
 const file=process.env.PRIVATE_DB_FILE||(process.env.RAILWAY_VOLUME_MOUNT_PATH?path.join(process.env.RAILWAY_VOLUME_MOUNT_PATH,'private-prices.sqlite'):path.join(__dirname,'private-prices.sqlite'));
 if(hosted&&process.env.RAILWAY_VOLUME_MOUNT_PATH&&path.dirname(path.resolve(file))!==path.resolve(process.env.RAILWAY_VOLUME_MOUNT_PATH))throw Error('PRIVATE_DB_FILE must be inside the attached volume.');
@@ -23,20 +27,20 @@ const files={'/':'index.html','/app.js':'app.js','/drink-category.js':'drink-cat
 const ageCookie='alkoradar_adult';
 function isAdult(req){return (req.headers.cookie||'').split(';').some(c=>c.trim()===ageCookie+'=yes')}
 function ageSet(res,yes){res.setHeader('Set-Cookie',ageCookie+'='+(yes?'yes':'')+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(yes?'86400':'0')+(hosted?'; Secure':''))}
-function serve(res,asset){let content;try{content=fs.readFileSync(path.join(__dirname,'public',asset))}catch(err){res.writeHead(err.code==='ENOENT'?404:500,{'Content-Type':'text/plain; charset=utf-8'});return res.end('File unavailable')};res.writeHead(200,{'Content-Type':asset.endsWith('.json')?'application/json; charset=utf-8':asset.endsWith('.html')?'text/html; charset=utf-8':asset.endsWith('.css')?'text/css; charset=utf-8':'application/javascript; charset=utf-8'});return res.end(content)}
+function serve(res,asset){let content;try{content=fs.readFileSync(path.join(__dirname,'public',asset))}catch(err){res.writeHead(err.code==='ENOENT'?404:500,{'Content-Type':'text/plain; charset=utf-8'});return res.end('File unavailable')};res.writeHead(200,{'Content-Type':asset.endsWith('.json')?'application/json; charset=utf-8':asset.endsWith('.html')?'text/html; charset=utf-8':asset.endsWith('.css')?'text/css; charset=utf-8':asset.endsWith('.svg')?'image/svg+xml':'application/javascript; charset=utf-8'});return res.end(content)}
 const server=http.createServer((req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data: https://images.openfoodfacts.org https://rimibaltic-res.cloudinary.com https://cdn.barbora.ee https://superalko.ee https://www.superalko.ee https://cityalko.ee https://www.cityalko.ee https://coophaapsalu.ee; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};
  if(req.url==='/health'&&req.method==='GET')return send(200,{ok:true});
  const incoming=(req.headers.host||'').toLowerCase();
  if(hosted){
-  if(incoming!==domain)return send(403,{error:'Unrecognized host'});
-  if(req.headers['x-forwarded-proto']!=='https'){res.writeHead(308,{Location:'https://'+domain+'/'});return res.end()}
+  if(!allowedDomains.has(incoming))return send(403,{error:'Unrecognized host'});
+  if(req.headers['x-forwarded-proto']!=='https'){res.writeHead(308,{Location:'https://'+incoming+'/'});return res.end()}
   res.setHeader('Strict-Transport-Security','max-age=31536000');
   if(password&&!authenticated(req)){res.setHeader('WWW-Authenticate','Basic realm="AlkoRadar Private", charset="UTF-8"');return send(401,{error:'Authentication required'})}
  }else if(!['127.0.0.1:'+port,'localhost:'+port].includes(incoming))return send(403,{error:'Local access only'});
  // Allow stylesheet for the age confirmation page.
- if(req.url==='/style.css'&&req.method==='GET')return serve(res,'style.css');
+ if(req.method==='GET'&&['/style.css','/ui.js','/favicon.svg'].includes(req.url))return serve(res,req.url.slice(1));
  // Optional private-review mode; no-login mode still requires adult self-confirmation.
  if(hosted&&!password&&process.env.PRIVATE_REVIEW==='1'){if(req.url==='/'&&req.method==='GET')return serve(res,'public-notice.html');return send(403,{error:'Price dashboard is private; administrator must configure access.'})}
  if(req.method==='POST'&&['/age/confirm','/age/decline'].includes(req.url)){
@@ -53,6 +57,6 @@ const server=http.createServer((req,res)=>{
  if(req.url==='/api/open-prices'&&req.method==='GET'){try{return send(200,collector.get())}catch(err){console.error('Price read failed:',err.message);return send(500,{error:'Price database unavailable'});}}
  const asset=Object.hasOwn(files,req.url)?files[req.url]:null;if(!asset||req.method!=='GET')return send(404,{error:'Not found'});
  let content;try{content=fs.readFileSync(path.join(__dirname,'public',asset))}catch(err){console.error('Static asset unavailable:',asset,err.code);return send(err.code==='ENOENT'?404:500,{error:'Static asset unavailable'});}
- res.writeHead(200,{'Content-Type':asset.endsWith('.json')?'application/json; charset=utf-8':asset.endsWith('.html')?'text/html; charset=utf-8':asset.endsWith('.css')?'text/css; charset=utf-8':'application/javascript; charset=utf-8'});res.end(content);
+ res.writeHead(200,{'Content-Type':asset.endsWith('.json')?'application/json; charset=utf-8':asset.endsWith('.html')?'text/html; charset=utf-8':asset.endsWith('.css')?'text/css; charset=utf-8':asset.endsWith('.svg')?'image/svg+xml':'application/javascript; charset=utf-8'});res.end(content);
 });
 server.listen(port,host,()=>{console.log(`AlkoRadar ${hosted?(password?'password-protected hosted':'public hosted (no login)'):'local'} mode listening on port ${port}`);if(process.env.RETAILER_CHECK==='1'||process.env.RIMI_PROBE==='1'){require('./retailer-check').run().catch(err=>console.error('[RETAILER TEST] FAIL:',err.message));}if(process.env.RIMI_IMPORT==='1'){rimi.refresh();setInterval(()=>rimi.refresh(),86400000).unref()}if(process.env.OTHER_IMPORT){other.refresh().catch(e=>console.error('[OTHER IMPORT]',e.message));setInterval(()=>other.refresh().catch(e=>console.error('[OTHER IMPORT]',e.message)),86400000).unref()}if(process.env.NO_AUTO_SYNC!=='1'){setTimeout(()=>photos.refresh().catch(e=>console.warn('[PHOTO CACHE]',e.message)),10000).unref();setInterval(()=>photos.refresh().catch(e=>console.warn('[PHOTO CACHE]',e.message)),86400000).unref();collector.refresh();setInterval(()=>collector.refresh(),86400000).unref()}});
