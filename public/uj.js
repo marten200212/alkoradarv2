@@ -3,6 +3,7 @@
 (function(root){
 if(root.AlkoUI)return;
 const entries={
+ 'Official retailer catalogue':['Kaupluse ametlik kliendileht','Официальный каталог магазина'],
  'Language':['Keel','Язык'],'Theme':['Teema','Тема'],'ESTONIA · ALCOHOL PRICE COMPARISON':['EESTI · ALKOHOLIHINDADE VÕRDLUS','ЭСТОНИЯ · СРАВНЕНИЕ ЦЕН НА АЛКОГОЛЬ'],
  'Alcohol price comparison':['Alkoholi hindade võrdlus','Сравнение цен на алкоголь'],'across Estonia.':['kogu Eestis.','по всей Эстонии.'],
  'AlkoRadar is an independent alcohol price comparison website. Browse recorded prices from Estonian retailers by drink category or store, with product photos and price update dates.':['AlkoRadar on sõltumatu alkoholi hinnavõrdlusveeb. Vaata Eesti kauplustes registreeritud hindu joogi liigi või kaupluse järgi koos tootefotode ja hinnavaatlustega.','AlkoRadar — независимый сайт сравнения цен на алкоголь. Просматривайте зафиксированные цены эстонских магазинов по категории напитка или магазину, с фотографиями и датами проверки.'],
