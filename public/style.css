@@ -15,3 +15,6 @@
 .product .productart img[hidden]{display:none;}
 .product .productart .fallback{color:#66737d;text-align:center;padding:12px;}
 @media(max-width:720px){.product .productart{height:184px;min-height:184px}.product .productart img{padding:9px}}
+
+/* Category-specific filters must stay hidden even with grid label styling. */
+.formgrid label[hidden]{display:none!important}
