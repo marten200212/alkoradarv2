@@ -1,0 +1,9 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {normalize,latest,collect,createCollector}=require('./open-prices');
+const {DatabaseSync}=require('node:sqlite');
+const now=new Date('2026-12-02T12:00:00Z');
+const base={id:1,type:'PRODUCT',location_osm_address_country_code:'EE',currency:'EUR',price_is_discounted:false,price_per:null,duplicate_of:null,product_categories_tags:['en:beers'],product_code:'1234567890123',product_product_name:'TEST ONLY',location_osm_name:'Test location',location_osm_address_city:'Tallinn',location_id:5,price:'1.50',date:'2026-12-01'};
+test('valid observation, invalid currency/country, discount, category, old and per-litre excluded',()=>{assert.equal(normalize(base,now).price,1.5);for(const edit of [{currency:'USD'},{location_osm_address_country_code:'FI'},{price_is_discounted:true},{product_categories_tags:['en:bread']},{date:'2025-01-01'},{price_per:'LITER'},{price:null},{date:'2027-01-01'}])assert.equal(normalize({...base,...edit},now),null)});
+test('barcode and location match, most recent observation wins',()=>{const rows=latest([base,{...base,id:2,date:'2026-12-02',price:'2.25'},{...base,id:3,location_id:6}],now);assert.equal(rows.length,2);assert.equal(rows[0].price,2.25)});
+test('documented dataset response normalization and empty response',async()=>{const fake=rows=>async url=>{assert.equal(url.hostname,'datasets-server.huggingface.co');return {ok:true,json:async()=>({rows:rows.map(row=>({row})),num_rows_total:rows.length,partial:false})}};assert.equal((await collect({today:now,fetcher:fake([base])})).rows.length,1);assert.equal((await collect({today:now,fetcher:fake([])})).rows.length,0)});
+test('network errors reject, no fake records returned',async()=>{await assert.rejects(collect({fetcher:async()=>{throw Error('offline')}}),/offline/);const db=new DatabaseSync(':memory:');assert.deepEqual(createCollector(db).get().rows,[]);db.close()});
