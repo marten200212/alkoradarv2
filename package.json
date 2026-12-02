@@ -1,0 +1,16 @@
+{
+  "name": "alkoradar",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Estonian price comparison prototype with demo data",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check public/app.js && node --check open-prices.js",
+    "start:prices": "node server.js --open-prices",
+    "test": "node --test open-prices.test.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "UNLICENSED"
+}
