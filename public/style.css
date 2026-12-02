@@ -8,3 +8,10 @@
 .pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px 0}.pagination button:disabled{opacity:.45;cursor:default}
 
 .comparison{margin:8px 0;padding:8px;border:1px solid var(--border,#34434b);border-radius:8px;font-size:.85rem}.comparison summary{cursor:pointer}.comparison div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px 0}.comparison small{flex-basis:100%}
+
+/* Keep the whole product visible: absolute sizing avoids intrinsic grid-image overflow. */
+.product .productart{height:232px;min-height:232px;min-width:0;background:#fff;isolation:isolate;}
+.product .productart img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;box-sizing:border-box;object-fit:contain;object-position:center;padding:12px;background:#fff;}
+.product .productart img[hidden]{display:none;}
+.product .productart .fallback{color:#66737d;text-align:center;padding:12px;}
+@media(max-width:720px){.product .productart{height:184px;min-height:184px}.product .productart img{padding:9px}}
