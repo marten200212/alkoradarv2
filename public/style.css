@@ -34,6 +34,3 @@
 .productbody .productfooter > .buttonrow{margin-top:0}
 .productfooter > .buttonrow:empty{display:none}
 .productfooter .photo-credit{display:block;margin-top:8px;overflow-wrap:anywhere}
-
-/* Uploaded portrait on the age confirmation screen only. */
-.age-card > .age-portrait{display:block;width:clamp(112px,35vw,160px);max-width:100%;height:auto;aspect-ratio:1;align-self:center;object-fit:contain;border-radius:16px;flex-shrink:0}
