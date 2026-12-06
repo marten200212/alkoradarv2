@@ -8,27 +8,49 @@ const { startOfflineServer } = require('../test-support/offline-server');
 async function run() {
   const [output, baseline] = process.argv.slice(2);
   if (!output) throw Error('Usage: node scripts/visual-check.cjs OUTPUT [BASELINE]');
-  await fs.mkdir(output, {recursive:true});
-  const browser = await chromium.launch({executablePath:process.env.CHROME_PATH, channel:process.env.CHROME_PATH ? undefined : 'chrome', headless:true});
+  await fs.mkdir(output, { recursive: true });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH,
+    channel: process.env.CHROME_PATH ? undefined : 'chrome',
+    headless: true,
+  });
   const server = await startOfflineServer();
   try {
     for (const width of [360, 390, 720, 721, 1000, 1001, 1280]) {
-      const page = await browser.newPage({viewport:{width,height:800}, locale:'et-EE', timezoneId:'UTC', reducedMotion:'reduce'});
+      const page = await browser.newPage({
+        viewport: { width, height: 800 },
+        locale: 'et-EE',
+        timezoneId: 'UTC',
+        reducedMotion: 'reduce',
+      });
       page.setDefaultTimeout(10000);
       const errors = [];
-      page.on('pageerror', err => errors.push(err.message));
+      page.on('pageerror', (err) => errors.push(err.message));
       await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
       let failFeed = false;
-      await page.route('**/*', route => {
+      await page.route('**/*', (route) => {
         const url = new URL(route.request().url());
-        if (url.origin !== server.url) return route.fulfill({ contentType:'image/svg+xml', body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="30" fill="#789"/></svg>' });
-        if (failFeed && url.pathname === '/api/rimi-prices') return route.fulfill({status:503,body:'Unavailable'});
+        if (url.origin !== server.url)
+          return route.fulfill({
+            contentType: 'image/svg+xml',
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="30" fill="#789"/></svg>',
+          });
+        if (failFeed && url.pathname === '/api/rimi-prices')
+          return route.fulfill({ status: 503, body: 'Unavailable' });
         return route.continue();
       });
       async function snapshot(name, locator) {
         const file = width + '-' + name + '.png';
-        const bytes = await (locator || page).screenshot({animations:'disabled', caret:'hide', path:path.join(output,file)});
-        if (baseline) assert.ok(bytes.equals(await fs.readFile(path.join(baseline,file))), 'Visual mismatch: ' + file);
+        const bytes = await (locator || page).screenshot({
+          animations: 'disabled',
+          caret: 'hide',
+          path: path.join(output, file),
+        });
+        if (baseline)
+          assert.ok(
+            bytes.equals(await fs.readFile(path.join(baseline, file))),
+            'Visual mismatch: ' + file
+          );
       }
       await page.goto(server.url);
       await snapshot('age');
@@ -52,23 +74,37 @@ async function run() {
       const detail = cards.first().locator('.price-details');
       await detail.locator('summary').click();
       failFeed = true;
-      const response = page.waitForResponse(r => r.url().endsWith('/api/rimi-prices') && r.status() === 503);
+      const response = page.waitForResponse(
+        (r) => r.url().endsWith('/api/rimi-prices') && r.status() === 503
+      );
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
       await response;
-      await page.waitForFunction(() => document.getElementById('rimiStatus').textContent.includes('503'));
+      await page.waitForFunction(() =>
+        document.getElementById('rimiStatus').textContent.includes('503')
+      );
       assert.equal(await detail.getAttribute('open'), '');
       await snapshot('expanded-light-en', cards.first());
       await page.locator('[data-language]').selectOption('ru');
       await page.locator('#q').fill('zzzz-unmatched');
       await page.locator('#results .empty').waitFor();
       await snapshot('empty-ru', page.locator('#results'));
-      await page.route(server.url + '/', async route => route.fulfill({contentType:'text/html',body:await fs.readFile(path.join(__dirname,'../public/public-notice.html'))}));
+      await page.route(server.url + '/', async (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: await fs.readFile(path.join(__dirname, '../public/public-notice.html')),
+        })
+      );
       await page.goto(server.url);
       await snapshot('private-notice');
       assert.deepEqual(errors, []);
       await page.close();
     }
-  } finally { await browser.close(); await server.close(); }
+  } finally {
+    await browser.close();
+    await server.close();
+  }
 }
-run().catch(error => { console.error(error); process.exitCode = 1; });
-
+run().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

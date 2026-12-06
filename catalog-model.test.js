@@ -6,12 +6,21 @@ const catalog = require('./public/catalog-model');
 
 test('catalog model works directly in Node without DOM, VM or network', () => {
   const rimi = Object.freeze({
-    name: 'Laua Viin 40%', category: 'vodka', quantity: '500 ml',
-    store: 'Rimi', price: 7.19, sourceAge: 'automatically checked',
-    date: '2026-12-02', city: 'Estonian online catalog (city unspecified)',
+    name: 'Laua Viin 40%',
+    category: 'vodka',
+    quantity: '500 ml',
+    store: 'Rimi',
+    price: 7.19,
+    sourceAge: 'automatically checked',
+    date: '2026-12-02',
+    city: 'Estonian online catalog (city unspecified)',
   });
-  const maxima = Object.freeze({ ...rimi, name: 'Viin Laua 40% 0,5l',
-    store: 'Barbora (Maxima)', price: 7.15 });
+  const maxima = Object.freeze({
+    ...rimi,
+    name: 'Viin Laua 40% 0,5l',
+    store: 'Barbora (Maxima)',
+    price: 7.15,
+  });
   const rows = [rimi, maxima];
   const groups = catalog.buildProductGroups(rows);
   assert.deepEqual(catalog.groupedDisplayRows(rows, groups), [maxima]);
@@ -22,8 +31,13 @@ test('catalog model works directly in Node without DOM, VM or network', () => {
 });
 
 test('visible catalog classification does not mutate imported observations', () => {
-  const row = Object.freeze({name:'Vodka & orange juice 12%',category:'vodka',
-    price:2,store:'Coop',link:'https://coophaapsalu.ee/toode/example/'});
+  const row = Object.freeze({
+    name: 'Vodka & orange juice 12%',
+    category: 'vodka',
+    price: 2,
+    store: 'Coop',
+    link: 'https://coophaapsalu.ee/toode/example/',
+  });
   const visible = catalog.buildVisibleRows([], [row], [], []);
   assert.equal(visible[0].category, 'rtd');
   assert.equal(row.category, 'vodka');
