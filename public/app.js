@@ -72,8 +72,6 @@ const expectedStores = [
   'Barbora (Maxima)',
   'Selver',
   'Coop',
-  'Lidl',
-  'Grossi',
   'SuperAlko',
   'CityAlko',
 ];
