@@ -289,7 +289,7 @@ function renderOfferRow(x, r, pack) {
 function renderComparison(r, offers, pack) {
   return offers.length
     ? `<details class="comparison"><summary>${e(tr('Compare {n} recorded offers', { n: offers.length }))}</summary><p class="offer-intro">${e(tr(comparisonDescription(r, offers)))}</p>${offers.map((x) => renderOfferRow(x, r, pack)).join('')}</details>`
-    : '';
+    : `<details class="comparison"><summary>${e(tr('1 recorded offer'))}</summary>${renderOfferRow(r, r, pack)}</details>`;
 }
 
 /** Render a card. Escaping and source attribution stay identical to the existing UI. */

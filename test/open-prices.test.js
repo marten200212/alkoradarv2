@@ -56,6 +56,15 @@ test('direct gzip export joins exact product, location, price and image', async 
   assert.equal(out.rows[0].image, product.image_url);
   assert.equal(out.rows[0].city, 'Tallinn');
   assert.equal(out.withPhotos, 1);
+  assert.equal(out.rows[0].barcodeVerified, false);
+});
+test('a checksum-valid code shared by the product and price is usable for comparison', async () => {
+  const code = '4006381333931';
+  const fetcher = fixture({
+    products: [{ ...product, code }],
+    prices: [{ ...price, product_code: code }],
+  });
+  assert.equal((await collect({ ...opts, fetcher })).rows[0].barcodeVerified, true);
 });
 test('already decompressed exports supported', async () =>
   assert.equal((await collect({ ...opts, fetcher: fixture({ gzip: false }) })).rows.length, 1));

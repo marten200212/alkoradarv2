@@ -4,6 +4,49 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const catalog = require('../public/catalog-model');
 
+test('all drink categories compare exact multipacks while preserving count and variant', () => {
+  for (const category of Object.keys(catalog.cats)) {
+    const row = {
+      store: 'Selver',
+      name: 'Example Lime 6 × 330 ml pet',
+      category,
+      price: 8,
+      quantity: '1980 ml',
+    };
+    const peer = { ...row, store: 'Coop', name: 'Example Lime 330 ml x 6 plast', price: 7 };
+    const variants = [
+      { ...peer, name: 'Example Lime 330 ml x 4 plast', quantity: '1320 ml' },
+      { ...peer, name: 'Example Cherry 330 ml x 6 plast' },
+      { ...peer, name: 'Example Lime 330 ml x 6 purk' },
+    ];
+    const groups = catalog.buildProductGroups([row, peer, ...variants]);
+    assert.deepEqual(catalog.productGroupOffers(row, groups), [peer, row]);
+    assert.equal(groups.groups.size, 4);
+  }
+});
+
+test('missing strength stays separate when two known strengths share the same name', () => {
+  const row = {
+    store: 'Selver',
+    name: 'Viin ABSOLUT, 50 cl',
+    category: 'vodka',
+    quantity: '500 ml',
+    price: 12,
+    barcode: '4006381333931',
+    barcodeVerified: true,
+  };
+  const peer = { ...row, store: 'Coop', name: 'Absolut Vodka 40%', barcodeVerified: false };
+  assert.equal(catalog.buildProductGroups([row, peer]).groups.size, 1);
+  assert.equal(
+    catalog.buildProductGroups([row, peer, { ...peer, name: 'Absolut Vodka 38%' }]).groups.size,
+    3
+  );
+  assert.equal(
+    catalog.buildProductGroups([row, { ...peer, quantity: '500 ml pet' }]).groups.size,
+    2
+  );
+});
+
 test('500 ml Laua glass and PET each show their matching retailer observations', () => {
   const product = (store, name, price, barcode) => ({
     store,

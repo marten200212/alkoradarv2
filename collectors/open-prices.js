@@ -1,5 +1,6 @@
 'use strict';
 const { correctedDrinkCategory } = require('../public/drink-category');
+const { validGTIN } = require('../retailer-check');
 const DATASET = 'https://prices.openfoodfacts.org/';
 const EXPORT = 'https://prices.openfoodfacts.org/data/';
 const { Readable } = require('node:stream');
@@ -82,6 +83,7 @@ function normalize(r, today = new Date()) {
   return {
     id: r.id,
     barcode,
+    barcodeVerified: r.matchedProductCode === barcode && Boolean(validGTIN(barcode)),
     name,
     category: correctedDrinkCategory(name, category, tags.replace(/en:/g, ' ').replace(/-/g, ' ')),
     store,
@@ -203,6 +205,7 @@ function joinRow(price, loc, product) {
   if (!loc || !product || String(product.code) !== String(price.product_code)) return null;
   return {
     ...price,
+    matchedProductCode: String(product.code),
     location_osm_address_country_code: loc.osm_address_country_code,
     location_osm_brand: loc.osm_brand,
     location_osm_name: loc.osm_name,

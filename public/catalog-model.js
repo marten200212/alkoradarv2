@@ -392,10 +392,12 @@
     rum: ['rumm', 'rum'],
     gin: ['džinn', 'gin'],
     tequila: ['tekiila', 'tequila'],
-    brandy: ['brändi', 'brandy'],
+    brandy: ['brändi', 'brandy', 'konjak', 'cognac'],
     liqueur: ['liköör', 'liqueur'],
     sparkling: ['vahuvein'],
     rtd: ['kokteil', 'cocktail'],
+    free: [],
+    other: [],
   };
   // Selver includes the producer and omits the strength in these titles. The two
   // Coop Haapsalu product pages identify the glass and PET variants by these GTINs.
@@ -403,11 +405,10 @@
     ['04740050002123', 'viin laua 40%'],
     ['04740050003663', 'viin laua 40% pet'],
   ]);
-  function exactProductNameKey(r) {
+  function comparisonName(r) {
     const p = packageInfo(r),
       types = comparisonTypeWords[r.category];
-    // Never infer multipack or unknown sizes from similar names.
-    if (!types || p.count !== 1 || !p.unitMl) return '';
+    if (!types || !p.count || !p.unitMl) return '';
     let name = normalizedName(r);
     if (
       r.category === 'vodka' &&
@@ -416,19 +417,42 @@
     ) {
       name = lauaComparisonNames.get(verifiedCode(r)) || name;
     }
+    // Retailers also label products as "style, BRAND, volume". Move only an
+    // explicitly delimited uppercase brand, retaining the order within each field.
+    const branded = /^([^,]+),\s*([\p{Lu}][\p{Lu}\d .&'-]*),\s*(\d.*)$/u.exec(r.name);
+    if (branded && name === normalizedName(r))
+      name = (branded[2] + ' ' + branded[1] + ' ' + branded[3]).toLowerCase();
     const strengths = [...name.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map((m) =>
       Number(m[1].replace(',', '.'))
     );
     if (new Set(strengths).size > 1 || strengths.some((n) => n < 0 || n > 100)) return '';
-    name = name
+    // Some feeds put the container only in the quantity field ("50 cl pet").
+    const containerWords =
+      String(r.quantity || '')
+        .toLowerCase()
+        .match(/\b(?:pet|plast|plastpudel|purk|can|klaas|klaaspudel|pudel|bottle)\b/g) || [];
+    name = (name + ' ' + containerWords.join(' '))
+      .replace(/[’‘]/g, "'")
+      .replace(/\b(?:plast|plastpudel|plastic bottle)\b/g, 'pet')
+      .replace(/\b(?:klaaspudel|glass bottle)\b/g, 'klaas')
+      .replace(/\bcan\b/g, 'purk')
+      .replace(/\bbottle\b/g, 'pudel')
+      .replace(/\b\d+\s*[x×*]\s*(?=\d+(?:[.,]\d+)?\s*(?:ml|cl|l)\b)/g, ' ')
+      .replace(/(\d+(?:[.,]\d+)?\s*(?:ml|cl|l))\s*[x×*]\s*\d+\b/g, '$1')
+      .replace(/\b\d+\s*[-–]?\s*(?:pack|pakk|pcs|tk)\b/g, ' ')
       .replace(/\d+(?:[.,]\d+)?\s*%/g, ' ')
       .replace(/\d+(?:[.,]\d+)?\s*(?:ml|cl|l)(?!\p{L})/gu, ' ')
       .replace(/[\s,]+/g, ' ')
       .trim();
-    // A leading or trailing category word is descriptive, not part of the brand.
-    const tokens = name.split(' ');
-    if (types.includes(tokens[0])) tokens.shift();
-    else if (types.includes(tokens.at(-1))) tokens.pop();
+    // Retailers place category words before or after the brand.
+    const containers = new Set();
+    const tokens = name.split(' ').filter((token) => {
+      if (['pet', 'purk', 'klaas', 'pudel'].includes(token)) {
+        containers.add(token);
+        return false;
+      }
+      return !types.includes(token);
+    });
     if (
       !tokens.length ||
       !tokens.some(
@@ -439,6 +463,16 @@
             'pudel',
             'purk',
             'can',
+            'pet',
+            'klaas',
+            'plast',
+            'lager',
+            'pilsner',
+            'light',
+            'hele',
+            'alcoholic',
+            'alcohol-free',
+            'alkoholivaba',
             'alkohol',
             'alcohol',
             'dry',
@@ -455,7 +489,20 @@
     )
       return '';
     // Keep meaningful punctuation, style, flavour and container terms. Do not use fuzzy search.
-    return JSON.stringify([r.category, p.unitMl, p.count, strengths[0] ?? null, tokens.join(' ')]);
+    return {
+      base: JSON.stringify([
+        r.category,
+        p.unitMl,
+        p.count,
+        tokens.join(' '),
+        [...containers].sort(),
+      ]),
+      strength: strengths[0] ?? null,
+    };
+  }
+  function exactProductNameKey(r) {
+    const name = comparisonName(r);
+    return name ? JSON.stringify([name.base, name.strength]) : '';
   }
   function buildProductGroups(rows) {
     const buckets = new Map(),
@@ -463,17 +510,31 @@
       groups = new Map();
     const codeKey = (r) => (identity(r) ? 'gtin|' + r.category + '|' + identity(r) : '');
     for (const r of rows) {
-      const key = exactProductNameKey(r);
-      if (key) {
-        if (!buckets.has(key)) buckets.set(key, []);
-        buckets.get(key).push(r);
+      const name = comparisonName(r);
+      if (name) {
+        if (!buckets.has(name.base)) buckets.set(name.base, new Map());
+        const strengths = buckets.get(name.base);
+        if (!strengths.has(name.strength)) strengths.set(name.strength, []);
+        strengths.get(name.strength).push(r);
       }
     }
-    for (const [key, bucket] of buckets) {
-      const codes = new Set(bucket.map(codeKey).filter(Boolean));
-      if (codes.size > 1) continue; // An ambiguous name must not bridge different verified barcodes.
-      const resolved = [...codes][0] || 'name|' + key;
-      for (const r of bucket) byRow.set(r, resolved);
+    for (const [base, strengths] of buckets) {
+      // Resolve an omitted ABV only when the exact variant has one known strength
+      // and the combined evidence points to a single verified package identity.
+      if (strengths.has(null) && strengths.size === 2) {
+        const known = [...strengths.keys()].find((strength) => strength !== null);
+        const combined = strengths.get(known).concat(strengths.get(null));
+        if (new Set(combined.map(codeKey).filter(Boolean)).size === 1) {
+          strengths.set(known, combined);
+          strengths.delete(null);
+        }
+      }
+      for (const [strength, bucket] of strengths) {
+        const codes = new Set(bucket.map(codeKey).filter(Boolean));
+        if (codes.size > 1) continue;
+        const resolved = [...codes][0] || 'name|' + JSON.stringify([base, strength]);
+        for (const r of bucket) byRow.set(r, resolved);
+      }
     }
     let n = 0;
     for (const r of rows) {
