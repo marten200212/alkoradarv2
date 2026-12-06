@@ -64,6 +64,7 @@
     Selver: ['www.selver.ee', 'selver.ee'],
   };
   const photoHosts = [
+    'www.selver.ee',
     'rimibaltic-res.cloudinary.com',
     'cdn.barbora.ee',
     'www.superalko.ee',
@@ -510,7 +511,7 @@
   // Dates and photo provenance are independent of presentation.
   function ageDays(r, now = new Date()) {
     if (
-      r.store === 'Selver' ||
+      (r.store === 'Selver' && !(r.sourceAge === 'automatically checked' && r.checkedAt)) ||
       (r.kind === 'checked' &&
         !['automatically checked', 'manually checked online'].includes(r.sourceAge))
     )

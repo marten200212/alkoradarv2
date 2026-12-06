@@ -57,12 +57,21 @@ test('freshness filters distinguish recent prices from historical or older obser
     ctx.freshnessMatches({ ...checked, checkedAt: '2026-11-25T17:59:59Z' }, 'recent', now),
     false
   );
-  assert.equal(ctx.freshnessMatches({ ...checked, store: 'Selver' }, 'older', now), true);
+  assert.equal(
+    ctx.freshnessMatches({ ...checked, store: 'Selver', sourceAge: 'historical' }, 'older', now),
+    true
+  );
   assert.equal(ctx.freshnessMatches({ ...checked, sourceAge: 'historical' }, 'recent', now), false);
   assert.equal(ctx.AlkoUI.language, 'et');
-  assert.match(ctx.freshnessLabel({ ...checked, store: 'Selver' }, now), /Varasem vaatlus/);
+  assert.match(
+    ctx.freshnessLabel({ ...checked, store: 'Selver', sourceAge: 'historical' }, now),
+    /Varasem vaatlus/
+  );
   ctx.AlkoUI.setLanguage('en');
-  assert.match(ctx.freshnessLabel({ ...checked, store: 'Selver' }, now), /Historical/);
+  assert.match(
+    ctx.freshnessLabel({ ...checked, store: 'Selver', sourceAge: 'historical' }, now),
+    /Historical/
+  );
   ctx.AlkoUI.setLanguage('et');
 });
 test('photo fallback requires validated matching barcode and volume, with original retailer attribution', () => {

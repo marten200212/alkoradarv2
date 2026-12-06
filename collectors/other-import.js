@@ -10,6 +10,8 @@ const {
   photoURL,
   parseProduct,
 } = require('./other-parser');
+const { collectSelver } = require('./selver');
+const selver = { key: 'selver', store: 'Selver' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function createOtherImporter(
   db,
@@ -19,6 +21,7 @@ function createOtherImporter(
     log = console.log,
     maxPages = 10,
     maxProducts = 80,
+    showSelverPhotos = () => process.env.SELVER_PHOTOS === '1',
     enabled = () => new Set((process.env.OTHER_IMPORT || '').split(',').map((s) => s.trim())),
   } = {}
 ) {
@@ -40,10 +43,14 @@ function createOtherImporter(
     const rows = db
       .prepare('SELECT payload FROM other_catalog')
       .all()
-      .map((r) => JSON.parse(r.payload));
+      .map((r) => JSON.parse(r.payload))
+      .map((row) =>
+        row.store === 'Selver' && !showSelverPhotos() ? { ...row, photoUrl: '' } : row
+      );
+    const stores = enabled().has('selver') || getMeta.get('selver') ? [...cfg, selver] : cfg;
     return {
       rows,
-      stores: cfg.map((s) => {
+      stores: stores.map((s) => {
         const m = read(s);
         return {
           key: s.key,
@@ -53,6 +60,7 @@ function createOtherImporter(
           count: rows.filter((r) => r.store === s.store).length,
           updated: m.updated || '',
           error: m.error || '',
+          ...(s === selver ? { checked: m.checked || 0, skipped: m.skipped || 0 } : {}),
           ...(states.get(s.key) || {}),
         };
       }),
@@ -295,11 +303,56 @@ function createOtherImporter(
       );
     }
   }
+  async function refreshSelver() {
+    const meta = read(selver);
+    if (meta.coverageCooldown > Date.now()) return;
+    states.set('selver', { running: true });
+    try {
+      const result = await collectSelver({ fetcher, wait });
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        // Keep the last dated observation for a listed SKU whose new price is ambiguous.
+        for (const row of db
+          .prepare("SELECT id FROM other_catalog WHERE store_key='selver'")
+          .all()) {
+          if (!result.listedIds.has(row.id))
+            db.prepare("DELETE FROM other_catalog WHERE store_key='selver' AND id=?").run(row.id);
+        }
+        for (const row of result.rows) up.run(row.id, 'selver', JSON.stringify(row));
+        save.run(
+          'selver',
+          JSON.stringify({
+            updated: new Date().toISOString(),
+            checked: result.checked,
+            skipped: result.skipped,
+          })
+        );
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+      log('[SELVER IMPORT] ' + result.rows.length + ' saved / ' + result.checked + ' listed');
+    } catch (error) {
+      save.run(
+        'selver',
+        JSON.stringify({
+          ...meta,
+          error: error.message,
+          coverageCooldown: restricted(error.message) ? Date.now() + 86400000 : 0,
+        })
+      );
+      log('[SELVER IMPORT] ' + error.message);
+    } finally {
+      states.delete('selver');
+    }
+  }
   async function refresh() {
     if (busy) return;
     busy = true;
     try {
       for (const s of cfg) if (enabled().has(s.key)) await run(s);
+      if (enabled().has('selver')) await refreshSelver();
     } finally {
       busy = false;
     }
