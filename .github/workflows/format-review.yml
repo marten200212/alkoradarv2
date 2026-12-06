@@ -1,0 +1,52 @@
+name: Prepare formatting review
+on:
+  push:
+    branches: [refactor/source-modernization]
+permissions:
+  contents: read
+jobs:
+  format:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [backend, frontend, tests, configuration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Format tracked source files (read-only review)
+        env:
+          FORMAT_GROUP: ${{ matrix.group }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const {execFileSync} = require('node:child_process');
+          const tracked = execFileSync('git', ['ls-files', '-z'], {encoding: 'utf8'}).split('\0').filter(Boolean);
+          const supported = tracked.filter(p => /\.(?:js|cjs|mjs|css|html|json|ya?ml|md)$/.test(p)
+            && p !== 'public/catalog.json' && !p.endsWith('package-lock.json')
+            && p !== '.github/workflows/format-review.yml');
+          const group = p => p.endsWith('.test.js') || p.startsWith('test-support/') ? 'tests'
+            : p.startsWith('public/') ? 'frontend'
+            : /\.(?:js|cjs|mjs)$/.test(p) ? 'backend' : 'configuration';
+          const paths = supported.filter(p => group(p) === process.env.FORMAT_GROUP);
+          console.log('FORMAT_INVENTORY:' + JSON.stringify(paths));
+          if (!paths.length) process.exit(0);
+          const before = new Map(paths.map(p => [p, fs.readFileSync(p, 'utf8')]));
+          execFileSync('npx', ['--yes', 'prettier@3.6.2', '--write', ...paths], {stdio: 'inherit'});
+          for (const p of paths) {
+            const content = fs.readFileSync(p, 'utf8');
+            if (content === before.get(p)) continue;
+            const size = 1800;
+            const total = Math.ceil(content.length / size);
+            for (let i=0; i<total; i++) {
+              const chunk = content.slice(i*size, (i+1)*size);
+              console.log('FORMAT_CHUNK:' + JSON.stringify({path:p,i,total,chunk}));
+            }
+          }
+          console.log('FORMAT_DONE:' + process.env.FORMAT_GROUP);
+          NODE
