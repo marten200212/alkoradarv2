@@ -414,6 +414,7 @@ function draw() {
   bindProductCards(out, expanded);
 }
 
+// Browser data loading and event handlers.
 async function load(){try{const r=await fetch('/api/open-prices');
     if(!r.ok)throw Error('Local server returned '+r.status);
     state=await r.json();
