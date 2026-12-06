@@ -89,3 +89,20 @@ test('Selver snapshot survives a blocked refresh and cooldown survives importer 
   assert.deepEqual(importer.get().rows, original);
   assert.match(importer.get().stores.find((s) => s.key === 'selver').error, /429/);
 });
+
+test('dashboard feed serves the complete dated Selver fallback with all imports disabled', async (t) => {
+  const { startOfflineServer } = require('../test-support/offline-server');
+  const server = await startOfflineServer();
+  t.after(server.close);
+  const response = await fetch(server.url + '/api/other-prices', {
+    headers: { cookie: 'alkoradar_adult=yes' },
+  });
+  assert.equal(response.status, 200);
+  const { rows, stores } = await response.json();
+  const selver = rows.filter((row) => row.store === 'Selver');
+  assert.equal(selver.length, 1354);
+  assert.equal(new Set(selver.map((row) => row.id)).size, 1354);
+  assert.equal(stores.find((s) => s.key === 'selver').enabled, false);
+  assert.equal(stores.find((s) => s.key === 'selver').count, 1354);
+  assert.ok(selver.every((row) => row.checkedAt.startsWith('2026-12-06') && !row.photoUrl));
+});

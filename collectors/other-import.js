@@ -21,6 +21,7 @@ function createOtherImporter(
     log = console.log,
     maxPages = 10,
     maxProducts = 80,
+    selverFallback = () => [],
     showSelverPhotos = () => process.env.SELVER_PHOTOS === '1',
     enabled = () => new Set((process.env.OTHER_IMPORT || '').split(',').map((s) => s.trim())),
   } = {}
@@ -40,14 +41,19 @@ function createOtherImporter(
   let busy = false;
   const read = (s) => JSON.parse(getMeta.get(s.key)?.payload || '{}');
   function get() {
-    const rows = db
+    const storedRows = db
       .prepare('SELECT payload FROM other_catalog')
       .all()
-      .map((r) => JSON.parse(r.payload))
-      .map((row) =>
-        row.store === 'Selver' && !showSelverPhotos() ? { ...row, photoUrl: '' } : row
-      );
-    const stores = enabled().has('selver') || getMeta.get('selver') ? [...cfg, selver] : cfg;
+      .map((r) => JSON.parse(r.payload));
+    const fallback =
+      storedRows.some((row) => row.store === 'Selver') || read(selver).updated
+        ? []
+        : selverFallback();
+    const rows = [...storedRows, ...fallback].map((row) =>
+      row.store === 'Selver' && !showSelverPhotos() ? { ...row, photoUrl: '' } : row
+    );
+    const stores =
+      fallback.length || enabled().has('selver') || getMeta.get('selver') ? [...cfg, selver] : cfg;
     return {
       rows,
       stores: stores.map((s) => {
@@ -58,9 +64,13 @@ function createOtherImporter(
           city: s.city || '',
           enabled: enabled().has(s.key),
           count: rows.filter((r) => r.store === s.store).length,
-          updated: m.updated || '',
+          updated:
+            m.updated ||
+            (s === selver && fallback.length ? fallback[fallback.length - 1].checkedAt : ''),
           error: m.error || '',
-          ...(s === selver ? { checked: m.checked || 0, skipped: m.skipped || 0 } : {}),
+          ...(s === selver
+            ? { checked: m.checked ?? fallback.length, skipped: m.skipped || 0 }
+            : {}),
           ...(states.get(s.key) || {}),
         };
       }),
