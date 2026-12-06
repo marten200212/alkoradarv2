@@ -5,17 +5,15 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
+const { loadBrowserModules } = require('./test-support/browser-context');
 
 const source = name => fs.readFileSync(path.join(__dirname, 'public', name), 'utf8');
 
 function renderFixture({ query = '', store = '', language = 'et' } = {}) {
   const ctx = { URL };
   vm.createContext(ctx);
-  vm.runInContext(source('drink-category.js'), ctx);
-  const marker = '// Browser data loading and event handlers.';
-  const app = source('app.js');
-  assert.ok(app.includes(marker));
-  vm.runInContext(app.split(marker)[0], ctx);
+  loadBrowserModules(ctx);
+  vm.runInContext(source('app.js'), ctx);
 
   const nodes = new Map();
   ctx.document = {
