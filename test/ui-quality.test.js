@@ -2,8 +2,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
-const { createPhotoCache, retryDelay } = require('./photo-enrichment');
-const ui = require('./public/ui');
+const { createPhotoCache, retryDelay } = require('../collectors/photo-enrichment');
+const ui = require('../public/ui');
 test('search ignores diacritics, punctuation, and differences in volume notation', () => {
   const r = { name: 'Saku Õlu 0,5 L', store: 'Rimi', barcode: '1234567890123' };
   assert.equal(ui.searchMatches('olu 500ml', r), true);

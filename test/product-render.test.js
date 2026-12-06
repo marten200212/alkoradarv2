@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadBrowserModules } = require('./test-support/browser-context');
+const { loadBrowserModules } = require('../test-support/browser-context');
 
-const source = (name) => fs.readFileSync(path.join(__dirname, 'public', name), 'utf8');
+const source = (name) => fs.readFileSync(path.join(__dirname, '..', 'public', name), 'utf8');
 
 function renderFixture({ query = '', store = '', language = 'et' } = {}) {
   const ctx = { URL };

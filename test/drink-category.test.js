@@ -1,10 +1,10 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { correctedDrinkCategory: fix } = require('./public/drink-category');
-const { parseProduct, cfg } = require('./other-import');
+const { correctedDrinkCategory: fix } = require('../public/drink-category');
+const { parseProduct, cfg } = require('../collectors/other-import');
 const vm = require('node:vm');
-const { loadBrowserModules } = require('./test-support/browser-context');
+const { loadBrowserModules } = require('../test-support/browser-context');
 const fs = require('node:fs');
 const reported = [
   'Muu alk.jook Koff Lime&Vodka 5.5% 0.33L prk',

@@ -2,10 +2,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { loadBrowserModules } = require('./test-support/browser-context');
+const { loadBrowserModules } = require('../test-support/browser-context');
 const fs = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
-const { lookup, createPhotoCache } = require('./photo-enrichment');
+const { lookup, createPhotoCache } = require('../collectors/photo-enrichment');
 const ctx = { URL };
 vm.createContext(ctx);
 loadBrowserModules(ctx);
@@ -122,7 +122,7 @@ test('all 91 Selver snapshots have unique direct source links, no claimed curren
   );
 });
 test('expanded Selver snapshots have valid retailer-listed GTINs and remain historical', () => {
-  const { gtin } = require('./photo-enrichment');
+  const { gtin } = require('../collectors/photo-enrichment');
   const rows = JSON.parse(fs.readFileSync('public/catalog.json', 'utf8')).filter(
     (x) => x.store === 'Selver' && x.barcodeVerified
   );

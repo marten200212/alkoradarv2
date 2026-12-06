@@ -1,8 +1,8 @@
 'use strict';
-const { correctedDrinkCategory } = require('./public/drink-category');
+const { correctedDrinkCategory } = require('../public/drink-category');
 const { createCoverage, restricted } = require('./catalog-coverage');
 const { createHash } = require('node:crypto');
-const { SOURCES, attrs, extract, request, readLimited, checkRobots } = require('./retailer-check');
+const { SOURCES, attrs, extract, request, readLimited, checkRobots } = require('../retailer-check');
 const ROOT = 'https://www.rimi.ee/epood/ee/tooted/alkohol/c/SH-1';
 const origin = 'https://www.rimi.ee';
 const SITEMAP = origin + '/epood/sitemap.xml';

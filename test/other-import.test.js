@@ -2,7 +2,7 @@
 const test = require('node:test'),
   assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
-const { cfg, quantity, discover, parseProduct, createOtherImporter } = require('./other-import');
+const { cfg, quantity, discover, parseProduct, createOtherImporter } = require('../collectors/other-import');
 const example = {
   barbora: [
     '/p/example-drink',

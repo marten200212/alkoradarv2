@@ -1,5 +1,5 @@
 'use strict';
-const { correctedDrinkCategory } = require('./public/drink-category');
+const { correctedDrinkCategory } = require('../public/drink-category');
 const DATASET = 'https://prices.openfoodfacts.org/';
 const EXPORT = 'https://prices.openfoodfacts.org/data/';
 const { Readable } = require('node:stream');

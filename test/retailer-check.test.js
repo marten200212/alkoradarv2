@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { SOURCES, allowed, extract, probe, run } = require('./retailer-check');
+const { SOURCES, allowed, extract, probe, run } = require('../retailer-check');
 const source = SOURCES[0];
 const fixture = (extra = {}) =>
   `<script type="application/ld+json">${JSON.stringify({ '@type': 'Product', name: 'Saku Originaal 500 ml', image: 'https://rimibaltic-res.cloudinary.com/test.png', offers: { '@type': 'Offer', price: '1.23', priceCurrency: 'EUR', ...extra } })}</script>`;
@@ -89,7 +89,7 @@ test('run checks all sources and logs nine distinct outcomes', async () => {
   assert.equal(rows.filter((r) => r.status === 'LEGACY_ONLY').length, 1);
 });
 test('only checksum-valid explicitly identified GTIN enters product data', () => {
-  const { validGTIN } = require('./retailer-check');
+  const { validGTIN } = require('../retailer-check');
   assert.equal(validGTIN('4006381333931'), '4006381333931');
   assert.equal(validGTIN('4006381333932'), '');
   const html = fixture().replace('"name":', '"gtin13":"4006381333931","name":');

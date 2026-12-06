@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { loadBrowserModules } = require('./test-support/browser-context');
+const { loadBrowserModules } = require('../test-support/browser-context');
 const fs = require('node:fs');
 const ctx = { URL };
 vm.createContext(ctx);

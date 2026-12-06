@@ -2,7 +2,7 @@
 // Bounded, opt-in collection from public Estonian catalog pages. Never bypass blocks.
 const { createCoverage, restricted } = require('./catalog-coverage');
 const { createHash } = require('node:crypto');
-const { correctedDrinkCategory } = require('./public/drink-category');
+const { correctedDrinkCategory } = require('../public/drink-category');
 const {
   attrs,
   extract,
@@ -10,7 +10,7 @@ const {
   readLimited,
   checkRobots,
   validGTIN,
-} = require('./retailer-check');
+} = require('../retailer-check');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const baseBar = 'https://barbora.ee';
 const aldarCats = [

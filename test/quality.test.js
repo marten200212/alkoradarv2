@@ -2,10 +2,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { loadBrowserModules } = require('./test-support/browser-context');
+const { loadBrowserModules } = require('../test-support/browser-context');
 const fs = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
-const { lookup, createPhotoCache } = require('./photo-enrichment');
+const { lookup, createPhotoCache } = require('../collectors/photo-enrichment');
 const ctx = { URL };
 vm.createContext(ctx);
 loadBrowserModules(ctx);

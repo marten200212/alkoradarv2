@@ -2,9 +2,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
-const { createCoverage, batchHours, restricted } = require('./catalog-coverage');
-const { createOtherImporter, cfg, discover } = require('./other-import');
-const { createRimiImporter } = require('./rimi-import');
+const { createCoverage, batchHours, restricted } = require('../collectors/catalog-coverage');
+const { createOtherImporter, cfg, discover } = require('../collectors/other-import');
+const { createRimiImporter } = require('../collectors/rimi-import');
 const response = (body, type = 'text/html', status = 200) =>
   new Response(body, { status, headers: { 'content-type': type } });
 test('coverage persists across recreation, distinguishes old unverified attempts and outstanding queue', () => {

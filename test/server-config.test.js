@@ -3,7 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { readServerConfig } = require('./server-config');
+const { readServerConfig } = require('../server/config');
 
 const baseDir = path.resolve(__dirname);
 

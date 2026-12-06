@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { DatabaseSync } = require('node:sqlite');
-const { discover, parseProduct, createRimiImporter } = require('./rimi-import');
+const { discover, parseProduct, createRimiImporter } = require('../collectors/rimi-import');
 const url = 'https://www.rimi.ee/epood/ee/tooted/alkohol/olu/hele-olu/saku/p/1359902';
 const list = `<a href="${url}">Product</a><a href="${url}?foo=bar">duplicate</a><a href="https://www.rimi.lv/epood/ee/tooted/alkohol/olu/x/p/23">wrong country</a>`;
 const item = (extra = {}) =>
@@ -46,7 +46,7 @@ test('persist imported rows and retain previous on access failure', async () => 
   db.close();
 });
 test('category discovery stays inside Estonian alcohol category paths', () => {
-  const { categoryLinks } = require('./rimi-import');
+  const { categoryLinks } = require('../collectors/rimi-import');
   const good = 'https://www.rimi.ee/epood/ee/tooted/alkohol/olu/c/SH-1-2';
   assert.deepEqual(
     categoryLinks(
@@ -82,7 +82,7 @@ test('overflow product links persist across importer recreation and resume witho
   db.close();
 });
 test('Rimi sitemap only accepts Estonian alcohol links and same-host XML children', () => {
-  const { sitemapLinks } = require('./rimi-import');
+  const { sitemapLinks } = require('../collectors/rimi-import');
   const r = sitemapLinks(
     `<urlset><loc>${url}</loc><loc>https://www.rimi.lv/epood/ee/tooted/alkohol/olu/a/p/1</loc><loc>https://www.rimi.ee/epood/sitemap-products.xml</loc><loc>https://example.com/sitemap.xml</loc><loc>https://www.rimi.ee/epood/ee/tooted/toit/a/p/4</loc></urlset>`
   );
@@ -170,7 +170,7 @@ test('one-based pagination follows page two and resumes old database without los
 });
 test('existing Rimi catalog with empty root advances into verified public categories without discarding earlier records', async () => {
   const db = new DatabaseSync(':memory:'),
-    { categorySeeds } = require('./rimi-import');
+    { categorySeeds } = require('../collectors/rimi-import');
   const calls = [];
   const importer = createRimiImporter(db, {
     maxPages: 2,

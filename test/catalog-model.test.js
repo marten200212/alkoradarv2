@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const catalog = require('./public/catalog-model');
+const catalog = require('../public/catalog-model');
 
 test('catalog model works directly in Node without DOM, VM or network', () => {
   const rimi = Object.freeze({

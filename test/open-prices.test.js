@@ -2,7 +2,7 @@ const { test } = require('node:test'),
   assert = require('node:assert/strict');
 const { gzipSync } = require('node:zlib');
 const { DatabaseSync } = require('node:sqlite');
-const { normalize, latest, collect, createCollector } = require('./open-prices');
+const { normalize, latest, collect, createCollector } = require('../collectors/open-prices');
 const now = new Date('2026-12-02T12:00:00Z');
 const location = {
   id: 5,
