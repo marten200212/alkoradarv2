@@ -397,12 +397,25 @@
     sparkling: ['vahuvein'],
     rtd: ['kokteil', 'cocktail'],
   };
+  // Selver includes the producer and omits the strength in these titles. The two
+  // Coop Haapsalu product pages identify the glass and PET variants by these GTINs.
+  const lauaComparisonNames = new Map([
+    ['04740050002123', 'viin laua 40%'],
+    ['04740050003663', 'viin laua 40% pet'],
+  ]);
   function exactProductNameKey(r) {
     const p = packageInfo(r),
       types = comparisonTypeWords[r.category];
     // Never infer multipack or unknown sizes from similar names.
     if (!types || p.count !== 1 || !p.unitMl) return '';
     let name = normalizedName(r);
+    if (
+      r.category === 'vodka' &&
+      p.unitMl === 500 &&
+      /^laua viin, liviko, 50 cl(?: plast)?$/.test(name)
+    ) {
+      name = lauaComparisonNames.get(verifiedCode(r)) || name;
+    }
     const strengths = [...name.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map((m) =>
       Number(m[1].replace(',', '.'))
     );
