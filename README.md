@@ -72,7 +72,7 @@ volume or change the database path as part of a refactor.
 | `RIMI_IMPORT` | Set to 1 to enable the Rimi collector |
 | `OTHER_IMPORT` | Comma-separated keys such as `barbora,superalko,cityalko,coop,selver` |
 | `CATALOG_BATCH_HOURS` | Retailer batch interval in hours (default 24, clamped to 6–24) |
-| `SELVER_PHOTOS` | Set to 1 to display original Selver image URLs once reuse is cleared. URLs are collected with prices. |
+| `SELVER_PHOTOS` | Defaults to 1. Set to 0 to hide original Selver images while continuing to collect their URLs. |
 | `NO_AUTO_SYNC` | Set to 1 to disable Open Prices and photo refresh schedules |
 
 Keep credentials in Railway environment variables, never in the repository.
@@ -114,5 +114,5 @@ The optional pinned formatter is available through `npm run format:check` and `n
 
 Append `selver` to the existing comma-separated `OTHER_IMPORT` setting. The importer runs at startup and on the existing retailer schedule. It reads the public Estonian storefront listing used by the light- and strong-alcohol categories, checks robots.txt, and pauses between pages. It imports the anonymous selling price in EUR and keeps any package deposit separate. A complete run updates SQLite atomically. Failed or inconsistent runs preserve the previous snapshot, and access restrictions trigger the persistent retailer cooldown.
 
-The existing /api/other-prices feed includes dated Selver observations and the latest checked and skipped counts. Bundled historical observations remain labeled historical. Only enable SELVER_PHOTOS for display if image reuse has been cleared. The online assortment and prices describe e-Selver, and observations do not establish stock or prices in individual shops.
+The existing /api/other-prices feed includes dated Selver observations and the latest checked and skipped counts. Bundled historical observations remain labeled historical. The online assortment and prices describe e-Selver, and observations do not establish stock or prices in individual shops.
 Before the first successful scheduled Selver import, the dashboard serves the 1,354 observations in `data/selver.json` collected on December 6, 2026. A successful import takes precedence. The fallback keeps its original observation timestamps and follows the same photo-display setting as imported rows.
