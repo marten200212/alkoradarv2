@@ -4,6 +4,27 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const catalog = require('../public/catalog-model');
 
+test('500 ml Laua glass and PET each show their matching retailer observations', () => {
+  const product = (store, name, price, barcode) => ({
+    store,
+    name,
+    price,
+    barcode,
+    barcodeVerified: Boolean(barcode),
+    category: 'vodka',
+    quantity: '500 ml',
+  });
+  const glass = product('Selver', 'Laua viin, LIVIKO, 50 cl', 7.39, '4740050002123');
+  const pet = product('Selver', 'Laua viin, LIVIKO, 50 cl plast', 7.99, '4740050003663');
+  const barbora = product('Barbora (Maxima)', 'Viin LAUA 40% 500ml', 7.15);
+  const coop = product('Coop', 'Viin Laua 40% 0.5L pet', 8.29);
+  const rows = [glass, pet, barbora, coop];
+  const groups = catalog.buildProductGroups(rows);
+  assert.deepEqual(catalog.productGroupOffers(glass, groups), [barbora, glass]);
+  assert.deepEqual(catalog.productGroupOffers(pet, groups), [pet, coop]);
+  assert.equal(catalog.groupedDisplayRows(rows, groups).length, 2);
+});
+
 test('Lidl and Grossi qualify independently at 100 distinct alcoholic products', () => {
   const rows = Array.from({ length: 100 }, (_, i) => ({
     store: 'Lidl',
