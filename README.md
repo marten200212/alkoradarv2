@@ -70,8 +70,9 @@ volume or change the database path as part of a refactor.
 | `PRIVATE_DB_FILE` | Optional SQLite path; in hosted volume mode must stay inside the volume |
 | `RAILWAY_VOLUME_MOUNT_PATH` | Persistent volume location (Railway-provided when configured) |
 | `RIMI_IMPORT` | Set to 1 to enable the Rimi collector |
-| `OTHER_IMPORT` | Comma-separated keys such as `barbora,superalko,cityalko,coop` |
+| `OTHER_IMPORT` | Comma-separated keys such as `barbora,superalko,cityalko,coop,selver` |
 | `CATALOG_BATCH_HOURS` | Retailer batch interval in hours (default 24, clamped to 6–24) |
+| `SELVER_PHOTOS` | Set to 1 to display original Selver image URLs once reuse is cleared. URLs are collected with prices. |
 | `NO_AUTO_SYNC` | Set to 1 to disable Open Prices and photo refresh schedules |
 
 Keep credentials in Railway environment variables, never in the repository.
@@ -108,3 +109,9 @@ node scripts/visual-check.cjs /path/to/candidate-images /path/to/baseline-images
 Run the first command against the reference revision and the second against the candidate. When comparing with a revision that predates the harness, copy the candidate’s `scripts/visual-check.cjs` and `test-support/offline-server.js` into a disposable reference checkout. The harness fixes the clock, serves fixture images, tests multiple feed states and compares each PNG byte for byte. Keep those machine-specific images outside the repository.
 
 The optional pinned formatter is available through `npm run format:check` and `npm run format`. Keep formatting changes separate from behavior changes.
+
+### Selver catalog
+
+Append `selver` to the existing comma-separated `OTHER_IMPORT` setting. The importer runs at startup and on the existing retailer schedule. It reads the public Estonian storefront listing used by the light- and strong-alcohol categories, checks robots.txt, and pauses between pages. It imports the anonymous selling price in EUR and keeps any package deposit separate. A complete run updates SQLite atomically. Failed or inconsistent runs preserve the previous snapshot, and access restrictions trigger the persistent retailer cooldown.
+
+The existing /api/other-prices feed includes dated Selver observations and the latest checked and skipped counts. Bundled historical observations remain labeled historical. Only enable SELVER_PHOTOS for display if image reuse has been cleared. The online assortment and prices describe e-Selver, and observations do not establish stock or prices in individual shops.

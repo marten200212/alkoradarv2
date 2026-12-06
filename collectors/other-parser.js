@@ -399,4 +399,13 @@ function parseProduct(html, url, s, now = new Date(), onSkip = () => {}) {
     deposit: deposit ? Number(deposit.replace(',', '.')) : null,
   };
 }
-module.exports = { cfg, quantity, productURL, catalogURL, discover, photoURL, parseProduct };
+module.exports = {
+  cfg,
+  category,
+  quantity,
+  productURL,
+  catalogURL,
+  discover,
+  photoURL,
+  parseProduct,
+};
