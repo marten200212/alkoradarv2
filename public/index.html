@@ -1,2 +1,188 @@
-<!DOCTYPE html>
-<html lang="et"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="noindex,nofollow" name="robots"/><title>AlkoRadar • Alkoholi hindade võrdlus Eestis</title><link href="/style.css" rel="stylesheet"/><link href="/favicon.svg" rel="icon" type="image/svg+xml"/></head><body><header class="header"><div class="shell nav"><a class="logo" href="/"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"></circle><circle cx="20" cy="20" r="10"></circle><path d="M20 3v34M3 20h34M20 20L33 8"></path><circle cx="28" cy="12" fill="currentColor" r="2"></circle></svg><span>Alko<span>Radar</span></span></a><div class="navright"><span class="tag">EE · 18+</span><label class="lang-control"><span class="sr" data-i18n="Language">Keel</span><select aria-label="Keel" data-i18n-label="Language" data-language=""><option value="et" selected>ET</option><option value="en">EN</option><option value="ru">RU</option></select></label><button class="secondary" data-i18n="Theme" id="theme">Teema</button></div></div></header><main class="shell" id="main"><section class="hero"><div><div class="eyebrow" data-i18n="ESTONIA · ALCOHOL PRICE COMPARISON">EESTI · ALKOHOLIHINDADE VÕRDLUS</div><h1><span class="hero-heading" data-i18n="Alcohol price comparison">Alkoholi hindade võrdlus</span><br/><span data-i18n="across Estonia.">kogu Eestis.</span></h1><p data-i18n="AlkoRadar is an independent alcohol price comparison website. Browse recorded prices from Estonian retailers by drink category or store, with product photos and price update dates.">AlkoRadar on sõltumatu alkoholi hinnavõrdlusveeb. Vaata Eesti kauplustes registreeritud hindu joogi liigi või kaupluse järgi koos tootefotode ja hinnavaatlustega.</p><p class="health-warning" lang="et">Tähelepanu! Tegemist on alkoholiga. Alkohol võib kahjustada teie tervist.</p></div><div class="adminpanel"><h2 data-i18n="Loading price records…" id="count">Hinnavaatluste laadimine…</h2><p aria-hidden="true" hidden="" id="status" role="status">Loading…</p></div></section><section aria-hidden="true" class="adminpanel" hidden=""><h2>Retailer prices</h2><p id="rimiStatus" role="status">Checking automatic retailer import…</p><p class="retailer-status" id="otherStatus" role="status">Checking other retailer imports…</p><p id="catalogStatus" role="status">Loading retailer observations…</p><p class="muted">Prices are dated observations, not live prices. Check the original source for current pricing and availability. Former Prisma stores are part of Coop. The Coop import is specific to Haapsalu; prices elsewhere may differ. Historical Prisma prices are not treated as current Coop prices. Selver records are manually reviewed search-index snapshots; actual observation dates are unknown and prices are not live.</p></section><section class="section"><div class="sectionhead"><h2 data-i18n="Categories">Kategooriad</h2></div><div class="cats" id="categories"></div></section><section class="section"><div class="sectionhead"><h2 data-i18n="Price records">Hinnavaatlused</h2></div><div class="formgrid"><label class="search-field"><span data-i18n="Search">Otsi</span><input data-i18n-placeholder="Nimi, kauplus või triipkood" id="q" placeholder="Nimi, kauplus või triipkood" type="search"/></label><label><span data-i18n="Store">Kauplus</span><select id="store"></select></label><label hidden="" id="sizeFilter"><span data-i18n="Size per bottle / can">Pudeli või purgi maht</span><select disabled="" id="size"><option value="">All sizes</option></select></label><label hidden="" id="packFilter"><span data-i18n="Pack size">Pakendi suurus</span><select disabled="" id="pack"><option value="">All packs</option><option value="single">Single bottle / can</option><option value="multi">All multipacks / cases</option><option value="unknown">Pack size unknown</option></select></label><label><span data-i18n="Sort">Sorteeri</span><select id="sort"><option data-i18n="Product name" selected="" value="name">Toote nimi</option><option data-i18n="Price ascending" value="price">Hind kasvavalt</option><option data-i18n="Price descending" value="price-desc">Hind kahanevalt</option></select></label></div><p class="muted results-label" id="resultCount"></p><p class="catalog-disclosure" data-i18n="Recorded prices, not live stock.">Hinnavaatlused, mitte reaalajas laoseis.</p><div class="products" id="results"></div><nav aria-label="Tulemuste lehed" class="pagination" data-i18n-label="Results pages"><button class="secondary" data-i18n="Previous" id="prevPage">Eelmine</button><span aria-live="polite" id="pageLabel">Leht 1/1</span><button class="secondary" data-i18n="Next" id="nextPage">Järgmine</button></nav></section><details class="adminpanel source-details"><summary data-i18n="Data sources &amp; credits">Andmeallikad ja viited</summary><p>Open Prices: <a href="https://prices.openfoodfacts.org/" rel="noopener noreferrer" target="_blank">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">ODbL 1.0</a>. Product images from Open Food Facts contributors under <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener noreferrer" target="_blank">CC BY-SA</a>. Images are loaded from the source when shown. The built-in starter catalog contains dated observations from Rimi, Barbora, SuperAlko, CityAlko and Selver, not live prices. Retailer photographs are linked from their original hosts and may change or become unavailable. Images are not included in the website files; no reuse permission is asserted. Alcohol can harm your health. 18+ only.</p><p class="muted"><span data-i18n="Additional retailer references (not integrated price feeds)">Täiendavad kaupluste viited (hinnavoog ühendamata)</span>: <a href="https://www.selver.ee/" rel="noopener noreferrer" target="_blank">Selver</a> · <a data-i18n="Lidl catalogues" href="https://www.lidl.ee/c/kliendilehed/s10019751" rel="noopener noreferrer" target="_blank">Lidli kliendilehed</a> · <a data-i18n="Grossi catalogues" href="https://grossitoidukaubad.ee/sooduspakkumised/" rel="noopener noreferrer" target="_blank">Grossi kliendilehed</a>.</p><p data-i18n="Coop observations are specific to Haapsalu; Selver snapshots may be historical.">Coopi vaatlused pärinevad Haapsalust; Selveri hinnad võivad olla varasemad.</p><p class="localized-credit" data-i18n="Data credits">Open Prices: Open Food Facts (ODbL 1.0). Open Food Factsi fotod: CC BY-SA. Kaupluste hinnad on salvestatud vaatlused, mitte reaalajas hinnad. Kaupluste fotod laaditakse algsetest allikatest, nende kättesaadavus võib muutuda. Taaskasutusõigust ei kinnitata.</p></details></main><script src="/drink-category.js"></script><script src="/ui.js"></script><script src="/catalog-model.js"></script><script src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="noindex,nofollow" name="robots" />
+    <title>AlkoRadar • Alkoholi hindade võrdlus Eestis</title>
+    <link href="/style.css" rel="stylesheet" />
+    <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="shell nav">
+        <a class="logo" href="/"
+          ><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="17"></circle>
+            <circle cx="20" cy="20" r="10"></circle>
+            <path d="M20 3v34M3 20h34M20 20L33 8"></path>
+            <circle cx="28" cy="12" fill="currentColor" r="2"></circle></svg
+          ><span>Alko<span>Radar</span></span></a
+        >
+        <div class="navright">
+          <span class="tag">EE · 18+</span
+          ><label class="lang-control"
+            ><span class="sr" data-i18n="Language">Keel</span
+            ><select aria-label="Keel" data-i18n-label="Language" data-language="">
+              <option value="et" selected>ET</option>
+              <option value="en">EN</option>
+              <option value="ru">RU</option>
+            </select></label
+          ><button class="secondary" data-i18n="Theme" id="theme">Teema</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell" id="main">
+      <section class="hero">
+        <div>
+          <div class="eyebrow" data-i18n="ESTONIA · ALCOHOL PRICE COMPARISON">
+            EESTI · ALKOHOLIHINDADE VÕRDLUS
+          </div>
+          <h1>
+            <span class="hero-heading" data-i18n="Alcohol price comparison"
+              >Alkoholi hindade võrdlus</span
+            ><br /><span data-i18n="across Estonia.">kogu Eestis.</span>
+          </h1>
+          <p
+            data-i18n="AlkoRadar is an independent alcohol price comparison website. Browse recorded prices from Estonian retailers by drink category or store, with product photos and price update dates."
+          >
+            AlkoRadar on sõltumatu alkoholi hinnavõrdlusveeb. Vaata Eesti kauplustes registreeritud
+            hindu joogi liigi või kaupluse järgi koos tootefotode ja hinnavaatlustega.
+          </p>
+          <p class="health-warning" lang="et">
+            Tähelepanu! Tegemist on alkoholiga. Alkohol võib kahjustada teie tervist.
+          </p>
+        </div>
+        <div class="adminpanel">
+          <h2 data-i18n="Loading price records…" id="count">Hinnavaatluste laadimine…</h2>
+          <p aria-hidden="true" hidden="" id="status" role="status">Loading…</p>
+        </div>
+      </section>
+      <section aria-hidden="true" class="adminpanel" hidden="">
+        <h2>Retailer prices</h2>
+        <p id="rimiStatus" role="status">Checking automatic retailer import…</p>
+        <p class="retailer-status" id="otherStatus" role="status">
+          Checking other retailer imports…
+        </p>
+        <p id="catalogStatus" role="status">Loading retailer observations…</p>
+        <p class="muted">
+          Prices are dated observations, not live prices. Check the original source for current
+          pricing and availability. Former Prisma stores are part of Coop. The Coop import is
+          specific to Haapsalu; prices elsewhere may differ. Historical Prisma prices are not
+          treated as current Coop prices. Selver records are manually reviewed search-index
+          snapshots; actual observation dates are unknown and prices are not live.
+        </p>
+      </section>
+      <section class="section">
+        <div class="sectionhead"><h2 data-i18n="Categories">Kategooriad</h2></div>
+        <div class="cats" id="categories"></div>
+      </section>
+      <section class="section">
+        <div class="sectionhead"><h2 data-i18n="Price records">Hinnavaatlused</h2></div>
+        <div class="formgrid">
+          <label class="search-field"
+            ><span data-i18n="Search">Otsi</span
+            ><input
+              data-i18n-placeholder="Nimi, kauplus või triipkood"
+              id="q"
+              placeholder="Nimi, kauplus või triipkood"
+              type="search" /></label
+          ><label
+            ><span data-i18n="Store">Kauplus</span
+            ><select id="store"></select></label
+          ><label hidden="" id="sizeFilter"
+            ><span data-i18n="Size per bottle / can">Pudeli või purgi maht</span
+            ><select disabled="" id="size">
+              <option value="">All sizes</option>
+            </select></label
+          ><label hidden="" id="packFilter"
+            ><span data-i18n="Pack size">Pakendi suurus</span
+            ><select disabled="" id="pack">
+              <option value="">All packs</option>
+              <option value="single">Single bottle / can</option>
+              <option value="multi">All multipacks / cases</option>
+              <option value="unknown">Pack size unknown</option>
+            </select></label
+          ><label
+            ><span data-i18n="Sort">Sorteeri</span
+            ><select id="sort">
+              <option data-i18n="Product name" selected="" value="name">Toote nimi</option>
+              <option data-i18n="Price ascending" value="price">Hind kasvavalt</option>
+              <option data-i18n="Price descending" value="price-desc">Hind kahanevalt</option>
+            </select></label
+          >
+        </div>
+        <p class="muted results-label" id="resultCount"></p>
+        <p class="catalog-disclosure" data-i18n="Recorded prices, not live stock.">
+          Hinnavaatlused, mitte reaalajas laoseis.
+        </p>
+        <div class="products" id="results"></div>
+        <nav aria-label="Tulemuste lehed" class="pagination" data-i18n-label="Results pages">
+          <button class="secondary" data-i18n="Previous" id="prevPage">Eelmine</button
+          ><span aria-live="polite" id="pageLabel">Leht 1/1</span
+          ><button class="secondary" data-i18n="Next" id="nextPage">Järgmine</button>
+        </nav>
+      </section>
+      <details class="adminpanel source-details">
+        <summary data-i18n="Data sources &amp; credits">Andmeallikad ja viited</summary>
+        <p>
+          Open Prices:
+          <a href="https://prices.openfoodfacts.org/" rel="noopener noreferrer" target="_blank"
+            >Open Food Facts</a
+          >
+          ·
+          <a
+            href="https://opendatacommons.org/licenses/odbl/1-0/"
+            rel="noopener noreferrer"
+            target="_blank"
+            >ODbL 1.0</a
+          >. Product images from Open Food Facts contributors under
+          <a
+            href="https://creativecommons.org/licenses/by-sa/3.0/"
+            rel="noopener noreferrer"
+            target="_blank"
+            >CC BY-SA</a
+          >. Images are loaded from the source when shown. The built-in starter catalog contains
+          dated observations from Rimi, Barbora, SuperAlko, CityAlko and Selver, not live prices.
+          Retailer photographs are linked from their original hosts and may change or become
+          unavailable. Images are not included in the website files; no reuse permission is
+          asserted. Alcohol can harm your health. 18+ only.
+        </p>
+        <p class="muted">
+          <span data-i18n="Additional retailer references (not integrated price feeds)"
+            >Täiendavad kaupluste viited (hinnavoog ühendamata)</span
+          >: <a href="https://www.selver.ee/" rel="noopener noreferrer" target="_blank">Selver</a> ·
+          <a
+            data-i18n="Lidl catalogues"
+            href="https://www.lidl.ee/c/kliendilehed/s10019751"
+            rel="noopener noreferrer"
+            target="_blank"
+            >Lidli kliendilehed</a
+          >
+          ·
+          <a
+            data-i18n="Grossi catalogues"
+            href="https://grossitoidukaubad.ee/sooduspakkumised/"
+            rel="noopener noreferrer"
+            target="_blank"
+            >Grossi kliendilehed</a
+          >.
+        </p>
+        <p
+          data-i18n="Coop observations are specific to Haapsalu; Selver snapshots may be historical."
+        >
+          Coopi vaatlused pärinevad Haapsalust; Selveri hinnad võivad olla varasemad.
+        </p>
+        <p class="localized-credit" data-i18n="Data credits">
+          Open Prices: Open Food Facts (ODbL 1.0). Open Food Factsi fotod: CC BY-SA. Kaupluste
+          hinnad on salvestatud vaatlused, mitte reaalajas hinnad. Kaupluste fotod laaditakse
+          algsetest allikatest, nende kättesaadavus võib muutuda. Taaskasutusõigust ei kinnitata.
+        </p>
+      </details>
+    </main>
+    <script src="/drink-category.js"></script>
+    <script src="/ui.js"></script>
+    <script src="/catalog-model.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
