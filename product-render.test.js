@@ -50,7 +50,8 @@ test('one product card shows a comparison of both retailer offers', () => {
   assert.equal((html.match(/<article class="product"/g) || []).length, 1);
   assert.match(html, /Võrdle 2 hinnavaatlust/);
   assert.equal((html.match(/class="offer-row"/g) || []).length, 2);
-  assert.ok(html.indexOf('Barbora (Maxima)') < html.indexOf('Rimi'));
+  const comparison = html.slice(html.indexOf('class="offer-row"'));
+  assert.ok(comparison.indexOf('Barbora (Maxima)') < comparison.indexOf('Rimi'));
   assert.match(html, /Hinna üksikasjad/);
   assert.match(html, /Hinna allikas/);
 });
