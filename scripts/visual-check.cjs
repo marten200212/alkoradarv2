@@ -16,7 +16,7 @@ async function run() {
   });
   const server = await startOfflineServer();
   try {
-    for (const width of [360, 390, 720, 721, 1000, 1001, 1280]) {
+    for (const width of [360, 361, 380, 381, 390, 720, 721, 1000, 1001, 1280]) {
       const page = await browser.newPage({
         viewport: { width, height: 800 },
         locale: 'et-EE',
@@ -88,6 +88,58 @@ async function run() {
       await page.locator('#q').fill('zzzz-unmatched');
       await page.locator('#results .empty').waitFor();
       await snapshot('empty-ru', page.locator('#results'));
+      const sample = {
+        name: 'Fixture Lager 500 ml',
+        category: 'beer',
+        quantity: '500 ml',
+        country: 'EE',
+        currency: 'EUR',
+        date: '2026-12-14',
+        barcode: '4006381333931',
+        barcodeVerified: true,
+        sourceAge: 'automatically checked',
+      };
+      const rimi = {
+        ...sample,
+        id: 'fixture-rimi',
+        store: 'Rimi',
+        price: 2,
+        link: 'https://www.rimi.ee/fixture',
+      };
+      const other = {
+        ...sample,
+        id: 'fixture-coop',
+        store: 'Coop',
+        price: 1.75,
+        link: 'https://coophaapsalu.ee/fixture',
+      };
+      const feeds = {
+        'rimi-prices': { rows: [rimi] },
+        'other-prices': { rows: [other], stores: [] },
+        'open-prices': {
+          rows: [{ ...sample, id: 'fixture-open', store: 'Fixture Shop', price: 2.5 }],
+        },
+        'photo-catalog': { 4006381333931: 'https://images.openfoodfacts.org/fixture.jpg' },
+      };
+      await page.route('**/api/*', (route) =>
+        route.fulfill({ json: feeds[new URL(route.request().url()).pathname.split('/').pop()] })
+      );
+      await page.reload();
+      await page.locator('#q').fill('Fixture Lager');
+      const comparison = cards
+        .filter({ hasText: 'Fixture Lager' })
+        .first()
+        .locator('details.comparison:not(.price-details)');
+      await comparison.locator('summary').click();
+      assert.ok((await comparison.locator('.offer-row').count()) >= 2);
+      await snapshot('matched-offers', comparison);
+      feeds['rimi-prices'].rows = [{ ...rimi, price: 2.1 }];
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await page.waitForFunction(() =>
+        Array.from(document.querySelectorAll('details[open] .offer-row strong')).some((el) =>
+          /2[.,]10/.test(el.textContent)
+        )
+      );
       await page.route(server.url + '/', async (route) =>
         route.fulfill({
           contentType: 'text/html',

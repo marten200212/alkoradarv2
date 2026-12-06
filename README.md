@@ -25,19 +25,23 @@ not the production volume.
 
 | Responsibility | Location |
 | --- | --- |
-| HTTP routing, security headers, age confirmation, collector scheduling | `server.js` |
-| Environment validation, domain allowlist and database location | `server-config.js` |
-| Open Prices observations | `open-prices.js` |
-| Rimi integration | `rimi-import.js` |
-| Other retailer integrations | `other-import.js` |
-| Coverage, discovery and backoff | `catalog-coverage.js` |
-| Image enrichment by verified barcode | `photo-enrichment.js` |
-| Interface translations, catalog matching, filtering and rendering | `public/app.js` |
-| Shared age-page language UI | `public/ui.js` |
+| Process startup, SQLite connection and service construction | `server.js` |
+| HTTP routing, headers, age confirmation and static asset allowlist | `server/request-handler.js` |
+| Collector scheduling | `server/background-jobs.js` |
+| Environment validation, domain allowlist and database location | `server/config.js` |
+| Open Prices observations | `collectors/open-prices.js` |
+| Rimi integration | `collectors/rimi-import.js` |
+| Other retailer integrations | `collectors/other-import.js` |
+| Coverage, discovery and backoff | `collectors/catalog-coverage.js` |
+| Image enrichment by verified barcode | `collectors/photo-enrichment.js` |
+| Browser controller, feed loading, filtering and rendering | `public/app.js` |
+| Shared language UI and search | `public/ui.js` |
+| Package identity, matching, grouping and photo eligibility | `public/catalog-model.js` |
+| Retailer URL discovery and parsing | `collectors/rimi-parser.js`, `collectors/other-parser.js` |
 | Drink classification | `public/drink-category.js` |
 | Historical retailer snapshots | `public/catalog.json` |
 | Styles and responsive rules | `public/style.css` |
-| Automated regression tests | Root-level `*.test.js` |
+| Automated regression tests | `test/*.test.js` |
 
 The browser fetches separate observation feeds, validates and deduplicates
 records, then builds display-only product groups. Verified barcode + package
@@ -49,8 +53,7 @@ price. Uncertain matches remain separate.
 In `public/app.js`, rendering is divided into `renderOfferRow`,
 `renderComparison`, `renderProductCard`, `renderEmptyResults`, and
 `bindProductCards`. The `draw` function coordinates filtering, grouping and
-pagination. Keep rendering and data collection separate. The explicit test
-boundary comments are used by the current VM-based tests.
+pagination. Keep rendering and data collection separate. The model can be required directly in Node. Browser-controller tests load the same dependencies as the dashboard.
 
 ## Deployment and configuration
 
@@ -67,8 +70,8 @@ volume or change the database path as part of a refactor.
 | `PRIVATE_DB_FILE` | Optional SQLite path; in hosted volume mode must stay inside the volume |
 | `RAILWAY_VOLUME_MOUNT_PATH` | Persistent volume location (Railway-provided when configured) |
 | `RIMI_IMPORT` | Set to 1 to enable the Rimi collector |
-| `OTHER_IMPORT` | Existing other-retailer import configuration |
-| `CATALOG_BATCH_HOURS` | Existing collector batch cadence |
+| `OTHER_IMPORT` | Comma-separated keys such as `barbora,superalko,cityalko,coop` |
+| `CATALOG_BATCH_HOURS` | Retailer batch interval in hours (default 24, clamped to 6–24) |
 | `NO_AUTO_SYNC` | Set to 1 to disable Open Prices and photo refresh schedules |
 
 Keep credentials in Railway environment variables, never in the repository.
@@ -76,21 +79,32 @@ The 18+ gate is a self-declaration rather than identity verification. It does
 not establish legal clearance for publishing alcohol prices or images. Respect
 retailer access restrictions and data-use terms.
 
-## Contributing
+## HTTP and storage contracts
 
-Use a small review branch and pull request. The Code quality workflow runs the
-existing syntax checks and Node test suite. For formatting, `npm run format`
-uses a pinned Prettier version; `npm run format:check` reports formatting
-differences. The formatter is optional and requires npm registry access. A
-full formatter-only migration has not yet been applied, so do not treat the
-format check as a required CI gate until the baseline has been normalized.
+`GET /health` returns `{"ok":true}` before host or age checks. In hosted mode, the expected hostname, HTTPS redirect, and optional Basic authentication precede the age gate. Styles, the shared UI helper and the favicon are available to the age pages. In hosted private-review mode without a password, the root serves the notice and data routes return 403.
 
-Keep formatting-only commits separate from business-logic changes. Preserve
-source URLs, observation dates, deposit information, package sizes and
-verified-barcode boundaries. Run the tests and smoke-test the age screen,
-language switch, search, store filters, comparisons and mobile cards before
-merging behavior changes.
+`POST /age/confirm` sets the HTTP-only `alkoradar_adult` cookie for 24 hours and redirects to `/` with 303. Decline clears it and redirects to `/age/denied`. Hosted cookies add `Secure`. The unconfirmed root serves the age page. A confirmed visitor can request the dashboard, catalog, and these GET endpoints.
 
-This refactor deliberately retains existing runtime paths and data contracts.
-Future work can extract browser modules and retailer adapters in independently
-tested steps instead of a single high-risk rewrite.
+| Endpoint | Response | SQLite tables |
+| --- | --- | --- |
+| `/api/open-prices` | Rows and snapshot/sync metadata | `open_price_snapshot` |
+| `/api/rimi-prices` | Rows, progress and last update | `rimi_catalog`, `rimi_import_meta` |
+| `/api/other-prices` | Rows and per-store state | `other_catalog`, `other_meta` |
+| `/api/photo-catalog` | Barcode-to-image-URL object | `off_photo_cache`, `off_photo_meta` |
+
+Retailer importers also share `catalog_coverage` and `catalog_coverage_pages`. Queue position and cooldowns persist across process restarts. A failed refresh must preserve previously saved observations. Use a disposable SQLite file to exercise these paths.
+
+## Verification
+
+Use a separate branch and pull request. Run `npm run check` and `npm test` from the repository root. Tests use Node’s built-in runner and include parsing fixtures, product identities, HTTP access modes, and offline process restarts. To start locally without remote work, set `NO_AUTO_SYNC=1`, set `PRIVATE_DB_FILE` to a disposable path and leave `RIMI_IMPORT`, `OTHER_IMPORT`, `RETAILER_CHECK` and `RIMI_PROBE` unset. The test server creates this environment automatically.
+
+For visual comparisons use the same Chrome executable, OS, fonts and Playwright Core version on both runs. The harness was verified with Playwright Core 1.55.0. Install it separately as a review tool and set `PLAYWRIGHT_MODULE` to its absolute package directory. Set `CHROME_PATH` to the browser executable or use the installed Chrome channel.
+
+```sh
+node scripts/visual-check.cjs /path/to/baseline-images
+node scripts/visual-check.cjs /path/to/candidate-images /path/to/baseline-images
+```
+
+Run the first command against the reference revision and the second against the candidate. When comparing with a revision that predates the harness, copy the candidate’s `scripts/visual-check.cjs` and `test-support/offline-server.js` into a disposable reference checkout. The harness fixes the clock, serves fixture images, tests multiple feed states and compares each PNG byte for byte. Keep those machine-specific images outside the repository.
+
+The optional pinned formatter is available through `npm run format:check` and `npm run format`. Keep formatting changes separate from behavior changes.
