@@ -20,7 +20,7 @@ const photos=require('./photo-enrichment').createPhotoCache(db,()=>[...rimi.get(
 const digest=s=>createHash('sha256').update(s).digest();
 const expected=digest('alkoradar:'+password);
 function authenticated(req){const h=req.headers.authorization||'';if(!/^Basic [A-Za-z0-9+/=]+$/i.test(h))return false;return timingSafeEqual(digest(Buffer.from(h.slice(6),'base64').toString('utf8')),expected)}
-const files={'/':'index.html','/app.js':'app.js','/drink-category.js':'drink-category.js','/style.css':'style.css','/catalog.json':'catalog.json'};
+const files={'/':'index.html','/app.js':'app.js','/catalog-model.js':'catalog-model.js','/drink-category.js':'drink-category.js','/style.css':'style.css','/catalog.json':'catalog.json'};
 const ageCookie='alkoradar_adult';
 function isAdult(req){return (req.headers.cookie||'').split(';').some(c=>c.trim()===ageCookie+'=yes')}
 function ageSet(res,yes){res.setHeader('Set-Cookie',ageCookie+'='+(yes?'yes':'')+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+(yes?'86400':'0')+(hosted?'; Secure':''))}
