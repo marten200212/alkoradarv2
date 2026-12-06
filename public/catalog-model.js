@@ -477,28 +477,28 @@
     }
     return { byRow, groups };
   }
-  function productGroupKey(r, g) {
-    return g?.byRow.get(r) || '';
+  function productGroupKey(record, productGroups) {
+    return productGroups?.byRow.get(record) || '';
   }
-  function productGroupOffers(r, g) {
-    const list = g?.groups.get(productGroupKey(r, g)) || [];
+  function productGroupOffers(record, productGroups) {
+    const list = productGroups?.groups.get(productGroupKey(record, productGroups)) || [];
     return list.length > 1 ? list : [];
   }
-  function groupedDisplayRows(rows, g, store = '') {
+  function groupedDisplayRows(rows, productGroups, store = '') {
     const seen = new Set(),
-      out = [];
-    for (const r of rows) {
-      const key = productGroupKey(r, g);
+      displayRows = [];
+    for (const record of rows) {
+      const key = productGroupKey(record, productGroups);
       if (!key) {
-        out.push(r);
+        displayRows.push(record);
         continue;
       }
       if (seen.has(key)) continue;
       seen.add(key);
-      const offers = g.groups.get(key) || [r];
-      out.push(offers.find((x) => !store || x.store === store) || r);
+      const offers = productGroups.groups.get(key) || [record];
+      displayRows.push(offers.find((offer) => !store || offer.store === store) || record);
     }
-    return out;
+    return displayRows;
   }
   function comparisonDescription(r, offers) {
     const id = identity(r);
