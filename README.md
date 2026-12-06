@@ -32,8 +32,9 @@ not the production volume.
 | Other retailer integrations | `other-import.js` |
 | Coverage, discovery and backoff | `catalog-coverage.js` |
 | Image enrichment by verified barcode | `photo-enrichment.js` |
-| Interface translations, catalog matching, filtering and rendering | `public/app.js` |
-| Shared age-page language UI | `public/ui.js` |
+| Browser controller, filtering, rendering and feed loading | `public/app.js` |
+| Pure catalog validation, package parsing, grouping and photo matching | `public/catalog-model.js` |
+| Shared translations, language state and search normalization | `public/ui.js` |
 | Drink classification | `public/drink-category.js` |
 | Historical retailer snapshots | `public/catalog.json` |
 | Styles and responsive rules | `public/style.css` |
@@ -49,8 +50,7 @@ price. Uncertain matches remain separate.
 In `public/app.js`, rendering is divided into `renderOfferRow`,
 `renderComparison`, `renderProductCard`, `renderEmptyResults`, and
 `bindProductCards`. The `draw` function coordinates filtering, grouping and
-pagination. Keep rendering and data collection separate. The explicit test
-boundary comments are used by the current VM-based tests.
+pagination. Keep rendering and data collection separate. The catalog model has a CommonJS export for direct unit tests and a browser namespace for the existing no-build deployment. Browser tests load the same dependencies as the HTML entrypoint.
 
 ## Deployment and configuration
 
