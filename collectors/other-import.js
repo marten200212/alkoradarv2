@@ -22,7 +22,7 @@ function createOtherImporter(
     maxPages = 10,
     maxProducts = 80,
     selverFallback = () => [],
-    showSelverPhotos = () => process.env.SELVER_PHOTOS === '1',
+    showSelverPhotos = () => (process.env.SELVER_PHOTOS ?? '1') === '1',
     enabled = () => new Set((process.env.OTHER_IMPORT || '').split(',').map((s) => s.trim())),
   } = {}
 ) {

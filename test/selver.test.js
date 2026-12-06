@@ -104,5 +104,23 @@ test('dashboard feed serves the complete dated Selver fallback with all imports 
   assert.equal(new Set(selver.map((row) => row.id)).size, 1354);
   assert.equal(stores.find((s) => s.key === 'selver').enabled, false);
   assert.equal(stores.find((s) => s.key === 'selver').count, 1354);
-  assert.ok(selver.every((row) => row.checkedAt.startsWith('2026-12-06') && !row.photoUrl));
+  assert.ok(
+    selver.every(
+      (row) =>
+        row.checkedAt.startsWith('2026-12-06') &&
+        row.photoUrl.startsWith('https://www.selver.ee/img/')
+    )
+  );
+});
+
+test('SELVER_PHOTOS=0 hides images while preserving the Selver price feed', async (t) => {
+  const { startOfflineServer } = require('../test-support/offline-server');
+  const server = await startOfflineServer({ SELVER_PHOTOS: '0' });
+  t.after(server.close);
+  const response = await fetch(server.url + '/api/other-prices', {
+    headers: { cookie: 'alkoradar_adult=yes' },
+  });
+  const selver = (await response.json()).rows.filter((row) => row.store === 'Selver');
+  assert.equal(selver.length, 1354);
+  assert.ok(selver.every((row) => row.photoUrl === ''));
 });
