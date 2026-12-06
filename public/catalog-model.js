@@ -567,7 +567,7 @@
     const starterRows = otherRows.some((row) => row.store === 'Selver')
       ? bundled.filter((row) => row.store !== 'Selver')
       : bundled;
-    return [
+    const observations = [
       ...dedupeRetailerRows([...rimiRows, ...otherRows, ...starterRows]).map((r) => ({
         ...r,
         kind: 'checked',
@@ -585,6 +585,21 @@
           Number.isFinite(r.price) &&
           r.price > 0
       );
+    const hiddenStores = new Set();
+    for (const store of ['Lidl', 'Grossi']) {
+      const alcoholic = observations.filter((r) => r.store === store && r.category !== 'free');
+      const groups = buildProductGroups(alcoholic);
+      const products = new Set(
+        alcoholic.map((r) => {
+          const key = productGroupKey(r, groups);
+          if (!key.startsWith('single|')) return key;
+          const pack = packageInfo(r);
+          return JSON.stringify([r.category, normalizedName(r), pack.unitMl, pack.count]);
+        })
+      );
+      if (products.size < 100) hiddenStores.add(store);
+    }
+    return observations.filter((r) => !hiddenStores.has(r.store));
   }
 
   return {

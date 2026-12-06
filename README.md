@@ -119,4 +119,6 @@ Before the first successful scheduled Selver import, the dashboard serves the 1,
 
 ### Lidl and Grossi coverage
 
+The public catalog shows each of these retailers once it has 100 distinct alcoholic products with price observations. This threshold applies separately to each retailer. Alcohol-free products and repeat observations do not qualify a retailer. Source records remain available for future updates.
+
 The dated starter records include offers whose package price and size were verified on Lidl flyer page 16 and Grossi flyer page 8 for November 30–December 6, 2026. Each retailer filter also opens the publisher’s pictured alcohol assortment. Those pages omit package prices. Two older Grossi observations are explicitly dated to the June 26, 2023 Hind24 survey. These sources are manually reviewed. When adding a flyer, record its validity dates and any deposit separately, preserve the original source link, and verify that the price belongs to the pictured package.
