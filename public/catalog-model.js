@@ -554,8 +554,11 @@
 
   /** Combine and classify observation sources without changing the original inputs. */
   function buildVisibleRows(rimiRows, otherRows, bundled, open) {
+    const starterRows = otherRows.some((row) => row.store === 'Selver')
+      ? bundled.filter((row) => row.store !== 'Selver')
+      : bundled;
     return [
-      ...dedupeRetailerRows([...rimiRows, ...otherRows, ...bundled]).map((r) => ({
+      ...dedupeRetailerRows([...rimiRows, ...otherRows, ...starterRows]).map((r) => ({
         ...r,
         kind: 'checked',
       })),
