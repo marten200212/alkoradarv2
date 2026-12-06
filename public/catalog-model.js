@@ -56,6 +56,8 @@
   };
 
   const retailerHosts = {
+    Lidl: ['www.lidl.ee'],
+    Grossi: ['publuu.com', 'toiduained.hind24.ee'],
     Rimi: ['www.rimi.ee'],
     'Barbora (Maxima)': ['barbora.ee'],
     SuperAlko: ['superalko.ee', 'www.superalko.ee'],
@@ -64,6 +66,9 @@
     Selver: ['www.selver.ee', 'selver.ee'],
   };
   const photoHosts = [
+    'www.alecoq.ee',
+    'liviko.ee',
+    'hind24.ee',
     'www.selver.ee',
     'rimibaltic-res.cloudinary.com',
     'cdn.barbora.ee',
@@ -108,6 +113,11 @@
       date: r.date,
       quantity: String(r.quantity || '').slice(0, 80),
       sourceAge: String(r.sourceAge || 'not known').slice(0, 80),
+      ...(r.sourceAge === 'dated flyer' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(r.offerFrom) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(r.offerThrough)
+        ? { offerFrom: r.offerFrom, offerThrough: r.offerThrough }
+        : {}),
       checkedAt:
         typeof r.checkedAt === 'string' && Number.isFinite(Date.parse(r.checkedAt))
           ? r.checkedAt

@@ -3,6 +3,13 @@
 (function (root) {
   if (root.AlkoUI) return;
   const entries = {
+    'Alcohol assortment photos · 30.11–06.12.2026': [
+      'Alkoholivaliku fotod · 30.11–06.12.2026',
+      'Фотографии алкоголя · 30.11–06.12.2026',
+    ],
+    'Open original flyer': ['Ava algne kliendileht', 'Открыть оригинальный каталог'],
+    'Flyer: {from} – {through}': ['Kliendileht: {from} – {through}', 'Каталог: {from} – {through}'],
+    'Hind24 survey: {date}': ['Hind24 hinnavaatlus: {date}', 'Цены по данным Hind24: {date}'],
     'Official retailer catalogue': ['Kaupluse ametlik kliendileht', 'Официальный каталог магазина'],
     Language: ['Keel', 'Язык'],
     Theme: ['Teema', 'Тема'],

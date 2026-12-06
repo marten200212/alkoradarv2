@@ -154,6 +154,9 @@ function visible() {
 
 // Price freshness and image provenance.
 function freshnessLabel(r, now = new Date()) {
+  if (r.offerThrough)
+    return tr('Flyer: {from} – {through}', { from: r.offerFrom, through: r.offerThrough });
+  if (r.sourceAge === 'Hind24 archive') return tr('Hind24 survey: {date}', { date: r.date });
   const days = ageDays(r, now);
   return days === null
     ? tr('Historical snapshot · original observation age unverified')
@@ -277,7 +280,7 @@ function renderProductCard(r, matches) {
         : validLink(r.link);
   return [
     `<article class="product" data-record="${e(productGroupKey(r, catalogGroups) || [r.store, r.id, r.name].join('|'))}"><div class="productart">${img ? `<img loading="lazy" src="${e(img)}" alt="${e(r.name)}" referrerpolicy="no-referrer" data-photos="${e(JSON.stringify(choices))}" data-photo-index="0" data-photo-store="${e(r.store)}">` : ''}<span class="fallback" ${img ? 'hidden' : ''}>${e(tr('No photo available'))}</span></div>`,
-    `<div class="productbody">${stale ? `<span class="tag stale">${e(tr(age === null ? 'Historical price' : 'Older price'))}</span>` : ''}<h3>${e(r.name)}</h3><div class="meta">${e(packageLabel(pack))} · ${e(tr(cats[r.category]))}</div><div class="price">${money(r.price)}</div>${pack.totalMl ? `<p class="muted">${e(tr('{price} / l (calculated)', { price: money(r.price / (pack.totalMl / 1000)) }))}</p>` : ''}${renderComparison(r, offers, pack)}<p>${e(r.store)}${r.city && !/city unspecified/i.test(r.city) ? ' · ' + e(r.city) : ''}</p>`,
+    `<div class="productbody">${stale ? `<span class="tag stale">${e(r.offerThrough || r.sourceAge === 'Hind24 archive' ? freshnessLabel(r) : tr(age === null ? 'Historical price' : 'Older price'))}</span>` : ''}<h3>${e(r.name)}</h3><div class="meta">${e(packageLabel(pack))} · ${e(tr(cats[r.category]))}</div><div class="price">${money(r.price)}</div>${pack.totalMl ? `<p class="muted">${e(tr('{price} / l (calculated)', { price: money(r.price / (pack.totalMl / 1000)) }))}</p>` : ''}${renderComparison(r, offers, pack)}<p>${e(r.store)}${r.city && !/city unspecified/i.test(r.city) ? ' · ' + e(r.city) : ''}</p>`,
     `<div class="productfooter"><details class="comparison price-details"><summary>${e(tr('Price details'))}</summary>${r.city && /city unspecified/i.test(r.city) ? `<p class="muted">${e(r.city)}</p>` : ''}<p class="muted">${e(freshnessLabel(r))}</p><p class="muted">${e(tr(r.kind === 'checked' ? 'Reviewed {date}' : 'Observed {date}', { date: r.date }))}</p>${r.kind === 'checked' ? `<p class="muted">${e(r.deposit != null ? tr('Deposit {price}', { price: money(r.deposit) }) : tr('Deposit unknown'))} · ${e(tr('Current price and stock not verified'))}</p>` : ''}${r.photoNote ? `<p class="muted">${e(r.photoNote)}</p>` : ''}${r.kind === 'checked' && photo.url ? `<a class="photo-credit" ${photo.store === r.store ? 'hidden' : ''} href="${e(photo.url)}" target="_blank" rel="noopener noreferrer">${e(tr(photo.store === 'Open Food Facts' ? 'Photo: Open Food Facts · CC BY-SA' : photo.store === r.store ? 'Original product photo' : 'Matching barcode photo · {store}', { store: photo.store }))}</a>` : ''}</details>`,
     `<div class="buttonrow">${link ? `<a class="secondary small" href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(tr(r.kind === 'open' ? 'Product / photo source' : 'Price source'))}</a>` : ''}</div></div></div></article>`,
   ].join('');
@@ -334,6 +337,13 @@ function draw() {
   const query = $('q').value.trim();
   const all = visible();
   const selectedStore = $('store').value;
+  for (const store of ['Lidl', 'Grossi']) {
+    const panel = $('flyer' + store);
+    if (panel) {
+      panel.hidden = selectedStore !== store;
+      if (panel.hidden) panel.open = false;
+    }
+  }
   const rows = all.filter(
     (record) =>
       (!category || record.category === category) &&
@@ -527,6 +537,13 @@ function initialize() {
       if (k === 'q') searchTimer = setTimeout(draw, 120);
       else draw();
     });
+  for (const store of ['Lidl', 'Grossi']) {
+    const panel = $('flyer' + store);
+    panel.addEventListener('toggle', () => {
+      const template = panel.querySelector('template');
+      if (panel.open && template) template.replaceWith(template.content.cloneNode(true));
+    });
+  }
   $('prevPage').onclick = () => {
     if (page > 1) {
       page--;

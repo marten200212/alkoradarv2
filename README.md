@@ -116,3 +116,7 @@ Append `selver` to the existing comma-separated `OTHER_IMPORT` setting. The impo
 
 The existing /api/other-prices feed includes dated Selver observations and the latest checked and skipped counts. Bundled historical observations remain labeled historical. The online assortment and prices describe e-Selver, and observations do not establish stock or prices in individual shops.
 Before the first successful scheduled Selver import, the dashboard serves the 1,354 observations in `data/selver.json` collected on December 6, 2026. A successful import takes precedence. The fallback keeps its original observation timestamps and follows the same photo-display setting as imported rows.
+
+### Lidl and Grossi coverage
+
+The dated starter records include offers whose package price and size were verified on Lidl flyer page 16 and Grossi flyer page 8 for November 30–December 6, 2026. Each retailer filter also opens the publisher’s pictured alcohol assortment. Those pages omit package prices. Two older Grossi observations are explicitly dated to the June 26, 2023 Hind24 survey. These sources are manually reviewed. When adding a flyer, record its validity dates and any deposit separately, preserve the original source link, and verify that the price belongs to the pictured package.

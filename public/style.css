@@ -1711,3 +1711,25 @@ html[lang='ru'] .source-details .localized-credit {
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
+
+.store-flyer {
+  margin: 1rem 0;
+}
+.store-flyer summary {
+  cursor: pointer;
+}
+.store-flyer img,
+.store-flyer iframe {
+  display: block;
+  max-width: 100%;
+  margin-top: 0.75rem;
+}
+.store-flyer iframe {
+  width: 100%;
+  height: min(75vh, 800px);
+  border: 0;
+}
+.store-flyer img {
+  max-height: 80vh;
+  object-fit: contain;
+}

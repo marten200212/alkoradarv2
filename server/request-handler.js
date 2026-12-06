@@ -70,7 +70,7 @@ function createRequestHandler(
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; img-src 'self' data: https://images.openfoodfacts.org https://www.selver.ee/img/ https://rimibaltic-res.cloudinary.com https://cdn.barbora.ee https://superalko.ee https://www.superalko.ee https://cityalko.ee https://www.cityalko.ee https://coophaapsalu.ee; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+      "default-src 'self'; img-src 'self' data: https://images.openfoodfacts.org https://www.alecoq.ee/wordpress/wp-content/uploads/ https://liviko.ee/static/ https://hind24.ee/img/product/ https://imgproxy.leaflets.schwarz https://www.selver.ee/img/ https://rimibaltic-res.cloudinary.com https://cdn.barbora.ee https://superalko.ee https://www.superalko.ee https://cityalko.ee https://www.cityalko.ee https://coophaapsalu.ee; frame-src https://publuu.com; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     );
     const send = (status, data) => {
       res.writeHead(status, { 'Content-Type': 'application/json' });
