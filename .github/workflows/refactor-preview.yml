@@ -1,0 +1,21 @@
+name: Refactor formatting preview
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.head_ref == 'refactor/v4-codebase'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npx --yes prettier@3.6.2 --write "**/*.js" "**/*.css" "**/*.html"
+      - name: Export formatted source for review
+        run: |
+          node -e 'const fs=require("node:fs");const cp=require("node:child_process");for(const p of cp.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n").filter(Boolean)){const s=fs.readFileSync(p,"utf8");for(let i=0;i<s.length;i+=2000)console.log("FORMAT_CHUNK "+JSON.stringify([p,i,s.slice(i,i+2000)]));}'
+      - run: npm run check
+      - run: npm test
