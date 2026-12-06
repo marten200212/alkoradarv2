@@ -67,14 +67,7 @@ if (typeof window !== 'undefined')
   window.addEventListener('error', (ev) => {
     if (ev.error) reportLoad('Website', ev.error);
   });
-const expectedStores = [
-  'Rimi',
-  'Barbora (Maxima)',
-  'Selver',
-  'Coop',
-  'SuperAlko',
-  'CityAlko',
-];
+const expectedStores = ['Rimi', 'Barbora (Maxima)', 'Selver', 'Coop', 'SuperAlko', 'CityAlko'];
 const catalogLinks = {
   Lidl: 'https://www.lidl.ee/c/kliendilehed/s10019751',
   Grossi: 'https://grossitoidukaubad.ee/sooduspakkumised/kliendileht/',
@@ -175,6 +168,10 @@ function sortRows(rows, sort) {
   if (!collators.has(l))
     collators.set(l, new Intl.Collator(l, { numeric: true, sensitivity: 'base' }));
   const byName = (a, b) => collators.get(l).compare(a.name, b.name);
+  if (sort === 'unit-price') {
+    const unitPrice = (r) => r.price / (packageInfo(r).totalMl || 0);
+    return rows.sort((a, b) => unitPrice(a) - unitPrice(b) || byName(a, b));
+  }
   return rows.sort((a, b) =>
     sort === 'price' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : byName(a, b)
   );
@@ -198,8 +195,7 @@ function packageLabel(info) {
         : tr('Size unknown');
 }
 function packageOptions(all) {
-  const active = Boolean(category);
-  const infos = active ? all.filter((r) => r.category === category).map(packageInfo) : [];
+  const infos = all.filter((r) => !category || r.category === category).map(packageInfo);
   const sizes = [...new Set(infos.map((x) => x.unitMl).filter(Boolean))].sort((a, b) => a - b);
   const counts = [...new Set(infos.map((x) => x.count).filter((n) => n > 1))].sort((a, b) => a - b);
   const sizeOptions = [['', 'All sizes'], ...sizes.map((n) => [String(n), sizeLabel(n)])];
@@ -215,27 +211,36 @@ function packageOptions(all) {
   ]) {
     const el = $(id),
       prev = el.value;
-    $(id + 'Filter').hidden = !active;
-    el.disabled = !active;
     el.innerHTML = options.map(([v, n]) => opt(v, tr(n))).join('');
-    el.value = active && options.some(([v]) => v === prev) ? prev : '';
+    el.value = options.some(([v]) => v === prev) ? prev : '';
   }
 }
 // Catalog controls and product-card presentation.
 const opt = (v, n) => `<option value="${e(v)}">${e(n)}</option>`;
 function filters() {
   const all = visible();
-  for (const k of ['store']) {
-    const el = $(k),
-      prev = el.value;
-    el.innerHTML =
-      opt('', tr('All stores')) +
-      [...new Set([...all.map((r) => r[k]), ...(k === 'store' ? expectedStores : [])])]
-        .sort()
-        .map((v) => opt(v, v === 'Coop' ? 'Coop' : v))
-        .join('');
-    el.value = [...el.options].some((o) => o.value === prev) ? prev : '';
+  const stores = [...new Set([...expectedStores, ...all.map((r) => r.store)])].sort();
+  const select = $('store');
+  const previous = select.value;
+  const options = [opt('', tr('All stores'))];
+  const coverage = [];
+  for (const store of stores) {
+    const rows = all.filter((r) => r.store === store);
+    const count = AlkoCatalog.distinctAlcoholCount(rows);
+    const label = tr('{store} · {n} alcoholic products', { store, n: count });
+    options.push(opt(store, label));
+    const dates = rows.map(observationDate).filter(Boolean).sort();
+    const latest = dates.length
+      ? tr('Latest dated price: {date}', { date: dates.at(-1) })
+      : tr('Observation date unknown');
+    coverage.push(
+      `<li>${e(label)} · ${e(latest)}${store === 'Coop' ? ' · ' + e(tr('Coop import: Haapsalu')) : ''}</li>`
+    );
   }
+  select.innerHTML = options.join('');
+  select.value = stores.includes(previous) ? previous : '';
+  $('retailerCoverage').innerHTML = coverage.join('');
+  $('activeCategory').textContent = category ? ' · ' + tr(cats[category]) : '';
   packageOptions(all);
   $('count').textContent = tr('{n} price records', { n: all.length });
   $('categories').innerHTML = [['', 'All drinks'], ...Object.entries(cats)]
@@ -245,6 +250,34 @@ function filters() {
     )
     .join('');
   draw();
+}
+
+function observationDate(r) {
+  if (r.sourceAge === 'Hind24 archive') return r.date;
+  if (ageDays(r) === null) return '';
+  return (r.checkedAt || r.date || '').slice(0, 10);
+}
+function priceDateLabel(r) {
+  if (r.offerThrough) return freshnessLabel(r);
+  const date = observationDate(r);
+  return date ? tr('Observed {date}', { date }) : tr('Observation date unknown');
+}
+function offerPreview(offers) {
+  const stores = new Set();
+  const lowest = offers
+    .filter((offer) => {
+      if (stores.has(offer.store)) return false;
+      stores.add(offer.store);
+      return true;
+    })
+    .slice(0, 2);
+  if (lowest.length < 2) return '';
+  return `<ul class="offer-preview" aria-label="${e(tr('Lowest recorded offers'))}">${lowest
+    .map(
+      (offer) =>
+        `<li><strong>${e(offer.store)} · ${money(offer.price)}</strong><small>${e(priceDateLabel(offer))}</small></li>`
+    )
+    .join('')}</ul>`;
 }
 
 /** Render a single retailer observation without changing the displayed price. */
@@ -278,7 +311,7 @@ function renderProductCard(r, matches) {
         : validLink(r.link);
   return [
     `<article class="product" data-record="${e(productGroupKey(r, catalogGroups) || [r.store, r.id, r.name].join('|'))}"><div class="productart">${img ? `<img loading="lazy" src="${e(img)}" alt="${e(r.name)}" referrerpolicy="no-referrer" data-photos="${e(JSON.stringify(choices))}" data-photo-index="0" data-photo-store="${e(r.store)}">` : ''}<span class="fallback" ${img ? 'hidden' : ''}>${e(tr('No photo available'))}</span></div>`,
-    `<div class="productbody">${stale ? `<span class="tag stale">${e(r.offerThrough || r.sourceAge === 'Hind24 archive' ? freshnessLabel(r) : tr(age === null ? 'Historical price' : 'Older price'))}</span>` : ''}<h3>${e(r.name)}</h3><div class="meta">${e(packageLabel(pack))} · ${e(tr(cats[r.category]))}</div><div class="price">${money(r.price)}</div>${pack.totalMl ? `<p class="muted">${e(tr('{price} / l (calculated)', { price: money(r.price / (pack.totalMl / 1000)) }))}</p>` : ''}${renderComparison(r, offers, pack)}<p>${e(r.store)}${r.city && !/city unspecified/i.test(r.city) ? ' · ' + e(r.city) : ''}</p>`,
+    `<div class="productbody">${stale ? `<span class="tag stale">${e(r.offerThrough || r.sourceAge === 'Hind24 archive' ? freshnessLabel(r) : tr(age === null ? 'Historical price' : 'Older price'))}</span>` : ''}<h3>${e(r.name)}</h3><div class="meta">${e(packageLabel(pack))} · ${e(tr(cats[r.category]))}</div><div class="price">${money(r.price)}</div><div class="meta">${e(r.store)}${r.city && !/city unspecified/i.test(r.city) ? ' · ' + e(r.city) : ''} · ${e(priceDateLabel(r))}</div>${pack.totalMl ? `<p class="muted">${e(tr('{price} / l (calculated)', { price: money(r.price / (pack.totalMl / 1000)) }))}</p>` : ''}${offerPreview(offers)}${renderComparison(r, offers, pack)}`,
     `<div class="productfooter"><details class="comparison price-details"><summary>${e(tr('Price details'))}</summary>${r.city && /city unspecified/i.test(r.city) ? `<p class="muted">${e(r.city)}</p>` : ''}<p class="muted">${e(freshnessLabel(r))}</p><p class="muted">${e(tr(r.kind === 'checked' ? 'Reviewed {date}' : 'Observed {date}', { date: r.date }))}</p>${r.kind === 'checked' ? `<p class="muted">${e(r.deposit != null ? tr('Deposit {price}', { price: money(r.deposit) }) : tr('Deposit unknown'))} · ${e(tr('Current price and stock not verified'))}</p>` : ''}${r.photoNote ? `<p class="muted">${e(r.photoNote)}</p>` : ''}${r.kind === 'checked' && photo.url ? `<a class="photo-credit" ${photo.store === r.store ? 'hidden' : ''} href="${e(photo.url)}" target="_blank" rel="noopener noreferrer">${e(tr(photo.store === 'Open Food Facts' ? 'Photo: Open Food Facts · CC BY-SA' : photo.store === r.store ? 'Original product photo' : 'Matching barcode photo · {store}', { store: photo.store }))}</a>` : ''}</details>`,
     `<div class="buttonrow">${link ? `<a class="secondary small" href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(tr(r.kind === 'open' ? 'Product / photo source' : 'Price source'))}</a>` : ''}</div></div></div></article>`,
   ].join('');
@@ -346,7 +379,7 @@ function draw() {
     (record) =>
       (!category || record.category === category) &&
       (!selectedStore || record.store === selectedStore) &&
-      (!category || packageMatches(packageInfo(record), $('size').value, $('pack').value)) &&
+      packageMatches(packageInfo(record), $('size').value, $('pack').value) &&
       (!query ||
         AlkoUI.searchMatches(
           query,
@@ -515,6 +548,12 @@ async function refreshAll(initial = false) {
 
 /** Register browser events once; the controller can also be loaded without a DOM in tests. */
 function initialize() {
+  const mobile = window.matchMedia('(max-width: 720px)');
+  const syncCategories = () => {
+    $('categoryPanel').open = !mobile.matches;
+  };
+  syncCategories();
+  mobile.addEventListener('change', syncCategories);
   $('categories').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-category]');
     if (b) {

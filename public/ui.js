@@ -3,6 +3,30 @@
 (function (root) {
   if (root.AlkoUI) return;
   const entries = {
+    'Price per litre ascending': ['Liitrihind kasvavalt', 'По возрастанию цены за литр'],
+    'Retailer coverage': ['Kaupluste andmete ulatus', 'Охват магазинов'],
+    'Lowest recorded offers': [
+      'Madalaimad registreeritud hinnad',
+      'Самые низкие зафиксированные цены',
+    ],
+    'Search Estonian retailers by product name or barcode.': [
+      'Otsi Eesti kaupluste hindu toote nime või triipkoodi järgi.',
+      'Ищите цены в магазинах Эстонии по названию или штрихкоду.',
+    ],
+    '{store} · {n} alcoholic products': [
+      '{store} · {n} alkohoolset toodet',
+      '{store} · алкогольных товаров: {n}',
+    ],
+    'Latest dated price: {date}': [
+      'Viimane teadaoleva kuupäevaga hind: {date}',
+      'Последняя цена с известной датой: {date}',
+    ],
+    'Observation date unknown': ['Hinnavaatluse kuupäev teadmata', 'Дата наблюдения неизвестна'],
+    'Coop import: Haapsalu': ['Coopi impordi piirkond: Haapsalu', 'Импорт цен Coop: Хаапсалу'],
+    'Lidl and Grossi appear at 100 distinct alcoholic products each.': [
+      'Lidl ja Grossi kuvatakse, kui kummalgi on vähemalt 100 erinevat alkohoolset toodet.',
+      'Lidl и Grossi отображаются, когда у соответствующего магазина есть цены на 100 разных алкогольных товаров.',
+    ],
     'Alcohol assortment photos · 30.11–06.12.2026': [
       'Alkoholivaliku fotod · 30.11–06.12.2026',
       'Фотографии алкоголя · 30.11–06.12.2026',

@@ -66,3 +66,12 @@ test('empty results and language changes keep their existing presentation', () =
   assert.match(renderFixture({ store: 'Lidl' }), /Kaupluse ametlik kliendileht/);
   assert.match(renderFixture({ store: 'Rimi', language: 'en' }), /Compare 2 recorded offers/);
 });
+
+test('comparison preview shows the two retailer prices and their dates before expansion', () => {
+  const html = renderFixture({ language: 'en' });
+  const preview = html.match(/<ul class="offer-preview".*?<\/ul>/s)[0];
+  assert.ok(preview.indexOf('Barbora (Maxima)') < preview.indexOf('Rimi'));
+  assert.equal((preview.match(/Observed 2026-12-02/g) || []).length, 2);
+  assert.match(preview, /7\.15/);
+  assert.match(preview, /7\.19/);
+});

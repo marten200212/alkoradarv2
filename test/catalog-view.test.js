@@ -20,6 +20,17 @@ const base = {
   sourceAge: 'automatically checked',
   date: '2026-12-01',
 };
+test('unit-price sort uses total pack volume and places unknown volumes last', () => {
+  const rows = [
+    { name: 'Unknown', quantity: '', price: 1 },
+    { name: 'Single', quantity: '500 ml', price: 2 },
+    { name: 'Pack', quantity: '6 x 500 ml', price: 9 },
+  ];
+  assert.deepEqual(
+    ctx.sortRows(rows, 'unit-price').map((r) => r.name),
+    ['Pack', 'Single', 'Unknown']
+  );
+});
 test('same Rimi SKU under changed URL merges for display only, newer auto observation wins', () => {
   const newer = { ...base, link: base.link.replace('/a/', '/b/'), date: '2026-12-02', price: 2 };
   const rows = ctx.dedupe([
