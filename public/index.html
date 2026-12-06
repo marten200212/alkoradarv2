@@ -43,12 +43,7 @@
               >Alkoholi hindade võrdlus</span
             ><br /><span data-i18n="across Estonia.">kogu Eestis.</span>
           </h1>
-          <p
-            data-i18n="AlkoRadar is an independent alcohol price comparison website. Browse recorded prices from Estonian retailers by drink category or store, with product photos and price update dates."
-          >
-            AlkoRadar on sõltumatu alkoholi hinnavõrdlusveeb. Vaata Eesti kauplustes registreeritud
-            hindu joogi liigi või kaupluse järgi koos tootefotode ja hinnavaatlustega.
-          </p>
+          <p data-i18n="Search Estonian retailers by product name or barcode.">Otsi Eesti kaupluste hindu toote nime või triipkoodi järgi.</p>
           <p class="health-warning" lang="et">
             Tähelepanu! Tegemist on alkoholiga. Alkohol võib kahjustada teie tervist.
           </p>
@@ -74,30 +69,26 @@
         </p>
       </section>
       <section class="section">
-        <div class="sectionhead"><h2 data-i18n="Categories">Kategooriad</h2></div>
-        <div class="cats" id="categories"></div>
-      </section>
-      <section class="section">
         <div class="sectionhead"><h2 data-i18n="Price records">Hinnavaatlused</h2></div>
         <div class="formgrid">
           <label class="search-field"
             ><span data-i18n="Search">Otsi</span
             ><input
-              data-i18n-placeholder="Nimi, kauplus või triipkood"
+              data-i18n-placeholder="Name, store or barcode"
               id="q"
               placeholder="Nimi, kauplus või triipkood"
               type="search" /></label
           ><label
             ><span data-i18n="Store">Kauplus</span
             ><select id="store"></select></label
-          ><label hidden="" id="sizeFilter"
+          ><label id="sizeFilter"
             ><span data-i18n="Size per bottle / can">Pudeli või purgi maht</span
-            ><select disabled="" id="size">
+            ><select id="size">
               <option value="">All sizes</option>
             </select></label
-          ><label hidden="" id="packFilter"
+          ><label id="packFilter"
             ><span data-i18n="Pack size">Pakendi suurus</span
-            ><select disabled="" id="pack">
+            ><select id="pack">
               <option value="">All packs</option>
               <option value="single">Single bottle / can</option>
               <option value="multi">All multipacks / cases</option>
@@ -108,10 +99,15 @@
             ><select id="sort">
               <option data-i18n="Product name" selected="" value="name">Toote nimi</option>
               <option data-i18n="Price ascending" value="price">Hind kasvavalt</option>
+              <option data-i18n="Price per litre ascending" value="unit-price">Liitrihind kasvavalt</option>
               <option data-i18n="Price descending" value="price-desc">Hind kahanevalt</option>
             </select></label
           >
         </div>
+        <details id="categoryPanel" class="category-panel" open>
+          <summary><span data-i18n="Categories">Kategooriad</span><span id="activeCategory"></span></summary>
+          <div class="cats" id="categories"></div>
+        </details>
         <p class="muted results-label" id="resultCount"></p>
         <p class="catalog-disclosure" data-i18n="Recorded prices, not live stock.">
           Hinnavaatlused, mitte reaalajas laoseis.
@@ -167,6 +163,9 @@
       </section>
       <details class="adminpanel source-details">
         <summary data-i18n="Data sources &amp; credits">Andmeallikad ja viited</summary>
+        <h3 data-i18n="Retailer coverage">Kaupluste andmete ulatus</h3>
+        <ul id="retailerCoverage"></ul>
+        <p data-i18n="Lidl and Grossi appear at 100 distinct alcoholic products each.">Lidl ja Grossi kuvatakse, kui kummalgi on vähemalt 100 erinevat alkohoolset toodet.</p>
         <p>
           Open Prices:
           <a href="https://prices.openfoodfacts.org/" rel="noopener noreferrer" target="_blank"

@@ -1733,3 +1733,23 @@ html[lang='ru'] .source-details .localized-credit {
   max-height: 80vh;
   object-fit: contain;
 }
+
+.category-panel {
+  margin-block: 1rem;
+}
+.category-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: 0.6rem;
+}
+.offer-preview {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+}
+.offer-preview li {
+  padding: 0.3rem 0;
+}
+.offer-preview small {
+  display: block;
+}

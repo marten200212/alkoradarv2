@@ -142,7 +142,9 @@
     return info;
   }
   function computePackageInfo(row) {
-    const name = String(row.name || '')
+    const quantity = String(row.quantity || '').trim();
+    const explicitPack = /^\d{1,2}\s*[x×*]\s*\d+(?:[.,]\d+)?\s*(?:ml|cl|l)$/i.test(quantity);
+    const name = (String(row.name || '') + (explicitPack ? ' ' + quantity : ''))
       .normalize('NFKC')
       .toLowerCase();
     const unitRe = /(\d+(?:[.,]\d+)?)\s*(ml|cl|l)(?![a-z])/gi;
@@ -562,6 +564,20 @@
     return photoChoices(r, peers, offPhotos)[0] || { url: '', store: '' };
   }
 
+  function distinctAlcoholCount(rows) {
+    const alcoholic = rows.filter((r) => r.category !== 'free');
+    const groups = buildProductGroups(alcoholic);
+    const products = new Set(
+      alcoholic.map((r) => {
+        const key = productGroupKey(r, groups);
+        if (!key.startsWith('single|')) return key;
+        const pack = packageInfo(r);
+        return JSON.stringify([r.category, normalizedName(r), pack.unitMl, pack.count]);
+      })
+    );
+    return products.size;
+  }
+
   /** Combine and classify observation sources without changing the original inputs. */
   function buildVisibleRows(rimiRows, otherRows, bundled, open) {
     const starterRows = otherRows.some((row) => row.store === 'Selver')
@@ -587,17 +603,8 @@
       );
     const hiddenStores = new Set();
     for (const store of ['Lidl', 'Grossi']) {
-      const alcoholic = observations.filter((r) => r.store === store && r.category !== 'free');
-      const groups = buildProductGroups(alcoholic);
-      const products = new Set(
-        alcoholic.map((r) => {
-          const key = productGroupKey(r, groups);
-          if (!key.startsWith('single|')) return key;
-          const pack = packageInfo(r);
-          return JSON.stringify([r.category, normalizedName(r), pack.unitMl, pack.count]);
-        })
-      );
-      if (products.size < 100) hiddenStores.add(store);
+      const alcoholic = observations.filter((r) => r.store === store);
+      if (distinctAlcoholCount(alcoholic) < 100) hiddenStores.add(store);
     }
     return observations.filter((r) => !hiddenStores.has(r.store));
   }
@@ -630,6 +637,7 @@
     retailerPhoto,
     packageInfo,
     packageMatches,
+    distinctAlcoholCount,
     buildVisibleRows,
   };
 });
