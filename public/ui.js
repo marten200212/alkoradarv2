@@ -6,10 +6,6 @@
     '1 recorded offer': ['1 hinnavaatlus', '1 ценовое наблюдение'],
     'Price per litre ascending': ['Liitrihind kasvavalt', 'По возрастанию цены за литр'],
     'Retailer coverage': ['Kaupluste andmete ulatus', 'Охват магазинов'],
-    'Lowest recorded offers': [
-      'Madalaimad registreeritud hinnad',
-      'Самые низкие зафиксированные цены',
-    ],
     'Search Estonian retailers by product name or barcode.': [
       'Otsi Eesti kaupluste hindu toote nime või triipkoodi järgi.',
       'Ищите цены в магазинах Эстонии по названию или штрихкоду.',

@@ -67,11 +67,12 @@ test('empty results and language changes keep their existing presentation', () =
   assert.match(renderFixture({ store: 'Rimi', language: 'en' }), /Compare 2 recorded offers/);
 });
 
-test('comparison preview shows the two retailer prices and their dates before expansion', () => {
+test('the comparison is the only list of retailer prices', () => {
   const html = renderFixture({ language: 'en' });
-  const preview = html.match(/<ul class="offer-preview".*?<\/ul>/s)[0];
-  assert.ok(preview.indexOf('Barbora (Maxima)') < preview.indexOf('Rimi'));
-  assert.equal((preview.match(/Observed 2026-12-02/g) || []).length, 2);
-  assert.match(preview, /7\.15/);
-  assert.match(preview, /7\.19/);
+  assert.doesNotMatch(html, /offer-preview/);
+  const comparison = html.match(/<details class="comparison">.*?<\/details>/s)[0];
+  assert.match(comparison, /Compare 2 recorded offers/);
+  assert.match(comparison, /7\.15/);
+  assert.match(comparison, /7\.19/);
+  assert.equal((comparison.match(/Observed 2026-12-02/g) || []).length, 2);
 });
