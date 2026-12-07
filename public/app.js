@@ -262,23 +262,6 @@ function priceDateLabel(r) {
   const date = observationDate(r);
   return date ? tr('Observed {date}', { date }) : tr('Observation date unknown');
 }
-function offerPreview(offers) {
-  const stores = new Set();
-  const lowest = offers
-    .filter((offer) => {
-      if (stores.has(offer.store)) return false;
-      stores.add(offer.store);
-      return true;
-    })
-    .slice(0, 2);
-  if (lowest.length < 2) return '';
-  return `<ul class="offer-preview" aria-label="${e(tr('Lowest recorded offers'))}">${lowest
-    .map(
-      (offer) =>
-        `<li><strong>${e(offer.store)} · ${money(offer.price)}</strong><small>${e(priceDateLabel(offer))}</small></li>`
-    )
-    .join('')}</ul>`;
-}
 
 /** Render a single retailer observation without changing the displayed price. */
 function renderOfferRow(x, r, pack) {
@@ -311,7 +294,7 @@ function renderProductCard(r, matches) {
         : validLink(r.link);
   return [
     `<article class="product" data-record="${e(productGroupKey(r, catalogGroups) || [r.store, r.id, r.name].join('|'))}"><div class="productart">${img ? `<img loading="lazy" src="${e(img)}" alt="${e(r.name)}" referrerpolicy="no-referrer" data-photos="${e(JSON.stringify(choices))}" data-photo-index="0" data-photo-store="${e(r.store)}">` : ''}<span class="fallback" ${img ? 'hidden' : ''}>${e(tr('No photo available'))}</span></div>`,
-    `<div class="productbody">${stale ? `<span class="tag stale">${e(r.offerThrough || r.sourceAge === 'Hind24 archive' ? freshnessLabel(r) : tr(age === null ? 'Historical price' : 'Older price'))}</span>` : ''}<h3>${e(r.name)}</h3><div class="meta">${e(packageLabel(pack))} · ${e(tr(cats[r.category]))}</div><div class="price">${money(r.price)}</div><div class="meta">${e(r.store)}${r.city && !/city unspecified/i.test(r.city) ? ' · ' + e(r.city) : ''} · ${e(priceDateLabel(r))}</div>${pack.totalMl ? `<p class="muted">${e(tr('{price} / l (calculated)', { price: money(r.price / (pack.totalMl / 1000)) }))}</p>` : ''}${offerPreview(offers)}${renderComparison(r, offers, pack)}`,
+    `<div class="productbody">${stale ? `<span class="tag stale">${e(r.offerThrough || r.sourceAge === 'Hind24 archive' ? freshnessLabel(r) : tr(age === null ? 'Historical price' : 'Older price'))}</span>` : ''}<h3>${e(r.name)}</h3><div class="meta">${e(packageLabel(pack))} · ${e(tr(cats[r.category]))}</div><div class="price">${money(r.price)}</div><div class="meta">${e(r.store)}${r.city && !/city unspecified/i.test(r.city) ? ' · ' + e(r.city) : ''} · ${e(priceDateLabel(r))}</div>${pack.totalMl ? `<p class="muted">${e(tr('{price} / l (calculated)', { price: money(r.price / (pack.totalMl / 1000)) }))}</p>` : ''}${renderComparison(r, offers, pack)}`,
     `<div class="productfooter"><details class="comparison price-details"><summary>${e(tr('Price details'))}</summary>${r.city && /city unspecified/i.test(r.city) ? `<p class="muted">${e(r.city)}</p>` : ''}<p class="muted">${e(freshnessLabel(r))}</p><p class="muted">${e(tr(r.kind === 'checked' ? 'Reviewed {date}' : 'Observed {date}', { date: r.date }))}</p>${r.kind === 'checked' ? `<p class="muted">${e(r.deposit != null ? tr('Deposit {price}', { price: money(r.deposit) }) : tr('Deposit unknown'))} · ${e(tr('Current price and stock not verified'))}</p>` : ''}${r.photoNote ? `<p class="muted">${e(r.photoNote)}</p>` : ''}${r.kind === 'checked' && photo.url ? `<a class="photo-credit" ${photo.store === r.store ? 'hidden' : ''} href="${e(photo.url)}" target="_blank" rel="noopener noreferrer">${e(tr(photo.store === 'Open Food Facts' ? 'Photo: Open Food Facts · CC BY-SA' : photo.store === r.store ? 'Original product photo' : 'Matching barcode photo · {store}', { store: photo.store }))}</a>` : ''}</details>`,
     `<div class="buttonrow">${link ? `<a class="secondary small" href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(tr(r.kind === 'open' ? 'Product / photo source' : 'Price source'))}</a>` : ''}</div></div></div></article>`,
   ].join('');
