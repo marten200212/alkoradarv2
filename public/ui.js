@@ -3,6 +3,7 @@
 (function (root) {
   if (root.AlkoUI) return;
   const entries = {
+    '1 recorded offer': ['1 hinnavaatlus', '1 ценовое наблюдение'],
     'Price per litre ascending': ['Liitrihind kasvavalt', 'По возрастанию цены за литр'],
     'Retailer coverage': ['Kaupluste andmete ulatus', 'Охват магазинов'],
     'Lowest recorded offers': [
