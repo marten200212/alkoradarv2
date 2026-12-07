@@ -53,7 +53,7 @@ function renderFixture({ query = '', store = '', language = 'et' } = {}) {
 test('one product card shows a comparison of both retailer offers', () => {
   const html = renderFixture({ query: 'laua viin 0.5l' });
   assert.equal((html.match(/<article class="product"/g) || []).length, 1);
-  assert.match(html, /Võrdle 2 hinnavaatlust/);
+  assert.match(html, /2 hinnavaatlust/);
   assert.equal((html.match(/class="offer-row"/g) || []).length, 2);
   const comparison = html.slice(html.indexOf('class="offer-row"'));
   assert.ok(comparison.indexOf('Barbora (Maxima)') < comparison.indexOf('Rimi'));
@@ -64,14 +64,15 @@ test('one product card shows a comparison of both retailer offers', () => {
 test('empty results and language changes keep their existing presentation', () => {
   assert.match(renderFixture({ query: 'no matching drink' }), /Sobivaid hinnavaatlusi ei leitud/);
   assert.match(renderFixture({ store: 'Lidl' }), /Kaupluse ametlik kliendileht/);
-  assert.match(renderFixture({ store: 'Rimi', language: 'en' }), /Compare 2 recorded offers/);
+  assert.match(renderFixture({ store: 'Rimi', language: 'en' }), /2 recorded offers/);
 });
 
 test('the comparison is the only list of retailer prices', () => {
   const html = renderFixture({ language: 'en' });
   assert.doesNotMatch(html, /offer-preview/);
-  const comparison = html.match(/<details class="comparison">.*?<\/details>/s)[0];
-  assert.match(comparison, /Compare 2 recorded offers/);
+  const comparison = html.match(/<section class="comparison">.*?<\/section>/s)[0];
+  assert.doesNotMatch(comparison, /<details|<summary/);
+  assert.match(comparison, /2 recorded offers/);
   assert.match(comparison, /7\.15/);
   assert.match(comparison, /7\.19/);
   assert.equal((comparison.match(/Observed 2026-12-02/g) || []).length, 2);
