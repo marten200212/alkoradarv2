@@ -1195,7 +1195,9 @@ tr:last-child td {
 }
 
 .productbody .price {
-  margin: 8px 0;
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--mint);
 }
 
 .productbody .buttonrow {
@@ -1232,6 +1234,8 @@ dialog .formgrid {
 
 .hero .adminpanel {
   margin: 0;
+  background: linear-gradient(115deg, var(--accent-bg), var(--panel) 90%);
+  border-inline-start: 3px solid var(--mint);
 }
 
 .hero .adminpanel p {
@@ -1472,6 +1476,30 @@ dialog .formgrid {
 
 .comparison .offer-row strong {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+section.comparison {
+  margin: 14px 0 4px;
+  padding: 12px;
+  background: var(--bg);
+  border-color: var(--line);
+  border-radius: 12px;
+}
+
+section.comparison > strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+section.comparison .offer-row small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+section.comparison .offer-row:last-child {
+  padding-bottom: 0;
 }
 
 .comparison .offer-intro {
@@ -1643,6 +1671,15 @@ html[lang='ru'] .source-details .localized-credit {
   }
   .results-label {
     scroll-margin-top: 85px;
+  }
+}
+
+@media (max-width: 520px) {
+  #results.products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product .productbody {
+    padding: 16px;
   }
 }
 

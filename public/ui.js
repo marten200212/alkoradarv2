@@ -127,7 +127,7 @@
       'Vanem vaatlus · {n} p tagasi',
       'Старая запись · {n} дн. назад',
     ],
-    'Compare {n} recorded offers': ['Võrdle {n} hinnavaatlust', 'Сравнить {n} ценовых записей'],
+    '{n} recorded offers': ['{n} hinnavaatlust', 'Ценовых записей: {n}'],
     'Same barcode and package size. Dates and deposits may differ.': [
       'Sama triipkood ja pakendimaht. Kuupäevad ja pant võivad erineda.',
       'Одинаковый штрихкод и объём упаковки. Даты и залог могут отличаться.',

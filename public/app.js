@@ -268,11 +268,16 @@ function renderOfferRow(x, r, pack) {
   return `<div class="offer-row"><span class="offer-name">${e(x.store)}${x.city && !/city unspecified/i.test(x.city) ? ' · ' + e(x.city) : ''}${x === r ? ' · ' + e(tr('Shown offer')) : ''}</span><strong>${money(x.price)}</strong><small>${pack.totalMl ? e(tr('{price} / l (calculated)', { price: money(x.price / (pack.totalMl / 1000)) })) + ' · ' : ''}${e(freshnessLabel(x))} · ${e(tr('Observed {date}', { date: x.date }))} · ${e(x.deposit != null ? tr('Deposit {price}', { price: money(x.deposit) }) : tr('Deposit unknown'))} ${validLink(x.link) ? `<a href="${e(validLink(x.link))}" target="_blank" rel="noopener noreferrer">${e(tr('Source'))}</a>` : ''}</small></div>`;
 }
 
-/** Render the expandable, ascending-price comparison. */
+/** Show recorded offers directly on the card, in ascending price order. */
 function renderComparison(r, offers, pack) {
-  return offers.length
-    ? `<details class="comparison"><summary>${e(tr('Compare {n} recorded offers', { n: offers.length }))}</summary><p class="offer-intro">${e(tr(comparisonDescription(r, offers)))}</p>${offers.map((x) => renderOfferRow(x, r, pack)).join('')}</details>`
-    : `<details class="comparison"><summary>${e(tr('1 recorded offer'))}</summary>${renderOfferRow(r, r, pack)}</details>`;
+  const rows = offers.length ? offers : [r];
+  const title = offers.length
+    ? tr('{n} recorded offers', { n: offers.length })
+    : tr('1 recorded offer');
+  const intro = offers.length
+    ? `<p class="offer-intro">${e(tr(comparisonDescription(r, offers)))}</p>`
+    : '';
+  return `<section class="comparison"><strong>${e(title)}</strong>${intro}${rows.map((x) => renderOfferRow(x, r, pack)).join('')}</section>`;
 }
 
 /** Render a card. Escaping and source attribution stay identical to the existing UI. */
